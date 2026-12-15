@@ -49,50 +49,42 @@
 
     <section class="hero" aria-labelledby="page-title" hidden>
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> TWO PLAYERS. ONE AUX.</p>
-        <h1 id="page-title">AUX<br><span>DRAFT</span><span class="title-period">.</span></h1>
-        <p class="tagline">$20. Five songs. One winning lineup.</p>
-        <p class="intro">The aux is up for grabs. You and a friend get twenty bucks in pretend cash to build a five-song set, one track at a time. Make every pick count. Then let the music do the talking.</p>
+        <p class="eyebrow"><span class="eyebrow-line"></span> MUSIC AUCTION</p>
+        <h1 id="page-title">Choose your<br>sound.</h1>
+        <p class="tagline">Two players. $20 each. Five songs.</p>
         <div class="saved-draft-prompt" id="saved-draft-prompt" hidden>
           <p id="saved-draft-message">An unfinished draft is saved.</p>
           <div class="saved-draft-actions">
-            <button class="start-button" id="resume-saved-draft" type="button">RESUME DRAFT <span aria-hidden="true">↗</span></button>
+            <button class="start-button" id="resume-saved-draft" type="button">RESUME DRAFT</button>
             <button class="fresh-draft-link" id="start-fresh-draft" type="button">START FRESH</button>
           </div>
         </div>
-        <a class="text-link" href="#rooms">FIND YOUR ROOM <span aria-hidden="true">↓</span></a>
       </div>
-
-      <div class="hero-art" aria-label="Illustration of a record spinning on a turntable" role="img">
-        <div class="art-sticker">SIDE A<br><span>YOUR TURN</span></div>
+      <div class="hero-art" role="img" aria-label="Minimal illustration of a vinyl record on a turntable">
         <div class="record-arm"><span></span></div>
         <div class="record">
           <div class="record-grooves"></div>
-          <div class="record-label"><span>AUX<br>DRAFT</span><i></i></div>
+          <div class="record-label"><i></i></div>
         </div>
-        <div class="art-caption"><span>FIG. 01</span> THE SOUND OF A GOOD TIME</div>
       </div>
-      <div class="hero-rule" aria-hidden="true"><span>PLAY IT LOUD</span><span>PASS THE AUX</span><span>NO SKIPS</span></div>
     </section>
 
     <section class="rooms-section" id="rooms" aria-labelledby="rooms-title" hidden>
       <div class="section-heading">
         <div>
-          <p class="eyebrow"><span class="eyebrow-line"></span> PICK A SIDE</p>
-          <h2 id="rooms-title">Choose your <em>room.</em></h2>
+          <h2 id="rooms-title">Choose a genre.</h2>
         </div>
-        <p class="section-note">Every room has its own sound.<br>Where are you taking the aux?</p>
       </div>
 
       <div class="room-grid" aria-label="Draft rooms">
-        <button class="room-card room-card--orange" type="button" data-room="Hip-Hop &amp; Rap"><span class="room-index">01 / THE BOOM BAP ROOM</span><span class="room-name">Hip-Hop <i>&amp;</i> Rap</span><span class="room-arrow" aria-hidden="true">↗</span><span class="room-pattern pattern-record" aria-hidden="true"></span></button>
-        <button class="room-card room-card--cream" type="button" data-room="2000s Throwbacks"><span class="room-index">02 / THE TIME MACHINE</span><span class="room-name">2000s<br>Throwbacks</span><span class="room-arrow" aria-hidden="true">↗</span><span class="room-pattern pattern-star" aria-hidden="true">✳</span></button>
-        <button class="room-card room-card--red" type="button" data-room="Pop"><span class="room-index">03 / THE BIG CHORUS</span><span class="room-name">Pop!</span><span class="room-arrow" aria-hidden="true">↗</span><span class="room-pattern pattern-sun" aria-hidden="true"></span></button>
-        <button class="room-card room-card--olive" type="button" data-room="Country"><span class="room-index">04 / THE HONKY TONK</span><span class="room-name">Country</span><span class="room-arrow" aria-hidden="true">↗</span><span class="room-pattern pattern-star" aria-hidden="true">✳</span></button>
-        <button class="room-card room-card--cream" type="button" data-room="Rock &amp; Alternative"><span class="room-index">05 / TURN IT UP</span><span class="room-name">Rock <i>&amp;</i><br>Alternative</span><span class="room-arrow" aria-hidden="true">↗</span><span class="room-pattern pattern-record" aria-hidden="true"></span></button>
-        <button class="room-card room-card--orange" type="button" data-room="R&amp;B &amp; Soul"><span class="room-index">06 / SLOW JAM STATION</span><span class="room-name">R&amp;B <i>&amp;</i> Soul</span><span class="room-arrow" aria-hidden="true">↗</span><span class="room-pattern pattern-sun" aria-hidden="true"></span></button>
-        <button class="room-card room-card--red" type="button" data-room="EDM &amp; Dance"><span class="room-index">07 / AFTER HOURS</span><span class="room-name">EDM <i>&amp;</i><br>Dance</span><span class="room-arrow" aria-hidden="true">↗</span><span class="room-pattern pattern-star" aria-hidden="true">✳</span></button>
-        <button class="room-card room-card--olive" type="button" data-room="All Genres"><span class="room-index">08 / THE WHOLE JUKEBOX</span><span class="room-name">All<br>Genres</span><span class="room-arrow" aria-hidden="true">↗</span><span class="room-pattern pattern-record" aria-hidden="true"></span></button>
+        <button class="room-card" type="button" data-room="Hip-Hop &amp; Rap"><span class="room-index">01</span><span class="room-name">Hip-Hop &amp; Rap</span><span class="room-arrow" aria-hidden="true">↗</span></button>
+        <button class="room-card" type="button" data-room="2000s Throwbacks"><span class="room-index">02</span><span class="room-name">2000s Throwbacks</span><span class="room-arrow" aria-hidden="true">↗</span></button>
+        <button class="room-card" type="button" data-room="Pop"><span class="room-index">03</span><span class="room-name">Pop</span><span class="room-arrow" aria-hidden="true">↗</span></button>
+        <button class="room-card" type="button" data-room="Country"><span class="room-index">04</span><span class="room-name">Country</span><span class="room-arrow" aria-hidden="true">↗</span></button>
+        <button class="room-card" type="button" data-room="Rock &amp; Alternative"><span class="room-index">05</span><span class="room-name">Rock &amp; Alternative</span><span class="room-arrow" aria-hidden="true">↗</span></button>
+        <button class="room-card" type="button" data-room="R&amp;B &amp; Soul"><span class="room-index">06</span><span class="room-name">R&amp;B &amp; Soul</span><span class="room-arrow" aria-hidden="true">↗</span></button>
+        <button class="room-card" type="button" data-room="EDM &amp; Dance"><span class="room-index">07</span><span class="room-name">EDM &amp; Dance</span><span class="room-arrow" aria-hidden="true">↗</span></button>
+        <button class="room-card" type="button" data-room="All Genres"><span class="room-index">08</span><span class="room-name">All Genres</span><span class="room-arrow" aria-hidden="true">↗</span></button>
       </div>
 
       <div class="draft-bar">
@@ -103,7 +95,6 @@
           <button class="start-button" id="start-draft" type="button" disabled>START DRAFT <span aria-hidden="true">↗</span></button>
         </div>
       </div>
-      <p class="coming-soon" id="setup-note">CHOOSE A ROOM AND ENTER BOTH PLAYER NAMES TO BEGIN.</p>
     </section>
 
     <section class="auction-screen" id="auction-screen" aria-labelledby="auction-title" hidden>
