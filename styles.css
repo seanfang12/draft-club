@@ -1,0 +1,465 @@
+:root {
+  color-scheme: dark;
+  --ink: #201e1a;
+  --ink-soft: #292620;
+  --cream: #f1e7d3;
+  --cream-dim: #bcb19c;
+  --orange: #d96a3b;
+  --red: #b84a36;
+  --olive: #777646;
+  --line: rgba(241, 231, 211, .2);
+  --display: "Playfair Display", Georgia, serif;
+  --body: "DM Sans", Arial, sans-serif;
+  --mono: "DM Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ink); color: var(--cream); font-family: var(--body); }
+button, a { font: inherit; }
+a { color: inherit; }
+.site-header, .site-footer { display: flex; align-items: center; justify-content: space-between; padding: 0 6.4%; }
+.site-header { height: 76px; border-bottom: 1px solid var(--line); }
+.wordmark { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-decoration: none; }
+.wordmark-mark { display: grid; width: 24px; height: 24px; place-items: center; background: var(--orange); color: var(--ink); font-family: var(--display); font-size: 16px; font-weight: 900; }
+.header-note, .issue-label, .eyebrow, .text-link, .hero-rule, .art-caption, .room-index, .draft-bar, .coming-soon, .site-footer > span, .back-top { font-family: var(--mono); }
+.header-note, .issue-label { color: var(--cream-dim); font-size: 9px; letter-spacing: .13em; }
+.issue-label span { color: var(--orange); padding: 0 5px; }
+main { overflow: hidden; }
+.hero { position: relative; display: grid; grid-template-columns: 1fr .9fr; gap: 6%; align-items: center; max-width: 1440px; min-height: 610px; margin: auto; padding: 68px 11% 85px; }
+.hero-copy { position: relative; z-index: 1; }
+.eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 19px; color: var(--orange); font-size: 10px; letter-spacing: .13em; }
+.eyebrow-line { display: inline-block; width: 24px; height: 1px; background: currentColor; }
+h1 { margin: 0; font-family: var(--display); font-size: clamp(78px, 10vw, 136px); font-weight: 900; letter-spacing: -.075em; line-height: .76; }
+h1 > span:first-of-type { color: var(--orange); }
+.title-period { color: var(--cream); }
+.tagline { margin: 29px 0 12px; font-size: clamp(17px, 2vw, 22px); font-weight: 600; letter-spacing: -.03em; }
+.intro { max-width: 390px; margin: 0; color: var(--cream-dim); font-size: 14px; line-height: 1.8; }
+.text-link { display: inline-flex; gap: 16px; align-items: center; margin-top: 27px; color: var(--cream); font-size: 10px; letter-spacing: .1em; text-decoration: none; }
+.text-link span { color: var(--orange); font-size: 18px; transition: transform .2s; }
+.text-link:hover span { transform: translateY(4px); }
+.hero-art { position: relative; display: grid; place-items: center; aspect-ratio: 1.08 / 1; max-width: 440px; background: #353126; border: 1px solid rgba(241, 231, 211, .12); transform: rotate(2deg); }
+.hero-art::before, .hero-art::after { position: absolute; content: ""; border: 1px solid rgba(241, 231, 211, .11); inset: 14px; pointer-events: none; }
+.hero-art::after { inset: 21px; }
+.record { position: relative; display: grid; width: min(74%, 310px); aspect-ratio: 1; place-items: center; border-radius: 50%; background: repeating-radial-gradient(circle, #171715 0 2px, #292824 3px 4px, #171715 5px 7px); box-shadow: 12px 17px 30px rgba(0, 0, 0, .35); animation: spin 28s linear infinite; }
+.record-grooves { position: absolute; inset: 12%; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; }
+.record-label { display: grid; place-items: center; width: 34%; aspect-ratio: 1; border-radius: 50%; background: var(--orange); color: var(--ink); text-align: center; font-family: var(--mono); font-size: clamp(9px, 1.4vw, 13px); font-weight: 500; line-height: 1.1; letter-spacing: .04em; }
+.record-label i { position: absolute; width: 8px; height: 8px; border: 1px solid var(--ink); border-radius: 50%; }
+.record-arm { position: absolute; z-index: 2; top: 17%; right: 17%; width: 28%; height: 6px; background: #c7bda5; border-radius: 6px; transform: rotate(47deg); transform-origin: right; }
+.record-arm::before { position: absolute; right: -5px; top: -5px; width: 16px; height: 16px; border: 2px solid #c7bda5; border-radius: 50%; content: ""; }
+.record-arm span { position: absolute; left: -2px; top: -4px; width: 14px; height: 14px; background: var(--orange); transform: rotate(25deg); }
+.art-sticker { position: absolute; z-index: 3; top: 11%; left: 9%; display: grid; width: 70px; height: 70px; align-content: center; border-radius: 50%; background: var(--cream); color: var(--ink); font-family: var(--mono); font-size: 11px; line-height: 1.15; text-align: center; transform: rotate(-12deg); }
+.art-sticker span { color: var(--red); font-size: 8px; }
+.art-caption { position: absolute; right: 8%; bottom: 8%; color: var(--cream-dim); font-size: 8px; letter-spacing: .1em; }
+.art-caption span { color: var(--orange); padding-right: 7px; }
+.hero-rule { position: absolute; right: 11%; bottom: 25px; left: 11%; display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; color: #908875; font-size: 8px; letter-spacing: .12em; }
+.rooms-section { padding: 77px 11% 48px; background: #27251f; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; max-width: 1100px; margin: 0 auto 28px; }
+.section-heading .eyebrow { margin-bottom: 13px; }
+h2 { margin: 0; font-family: var(--display); font-size: clamp(36px, 5vw, 58px); letter-spacing: -.045em; line-height: 1; }
+h2 em { color: var(--orange); font-weight: 700; }
+.section-note { margin: 0 0 3px; color: var(--cream-dim); font-size: 12px; line-height: 1.7; }
+.room-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 1100px; margin: auto; }
+.room-card { position: relative; display: flex; min-height: 150px; flex-direction: column; align-items: flex-start; justify-content: space-between; overflow: hidden; border: 1px solid transparent; padding: 15px 16px; color: var(--ink); text-align: left; cursor: pointer; isolation: isolate; transition: transform .2s, border-color .2s, filter .2s; }
+.room-card:hover { transform: translateY(-3px); filter: saturate(1.13); }
+.room-card:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.room-card.is-selected { border-color: var(--cream); box-shadow: inset 0 0 0 2px var(--ink); }
+.room-card--orange { background: #d36a3e; }
+.room-card--cream { background: #dfd2b8; }
+.room-card--red { background: #b94d38; }
+.room-card--olive { background: #8a8757; }
+.room-index { position: relative; z-index: 1; font-size: 8px; letter-spacing: .08em; opacity: .78; }
+.room-name { position: relative; z-index: 1; max-width: 85%; font-family: var(--display); font-size: clamp(21px, 2.3vw, 29px); font-weight: 800; letter-spacing: -.055em; line-height: .95; }
+.room-name i { font-family: var(--body); font-size: .6em; font-weight: 500; }
+.room-arrow { position: absolute; z-index: 1; right: 14px; bottom: 12px; font-size: 17px; }
+.room-pattern { position: absolute; z-index: -1; opacity: .16; pointer-events: none; }
+.pattern-record { right: -25px; bottom: -63px; width: 148px; height: 148px; border: 1px solid currentColor; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 5px, currentColor 6px 7px); }
+.pattern-record::after { position: absolute; inset: 42%; border: 1px solid currentColor; border-radius: 50%; content: ""; }
+.pattern-star { right: 4px; bottom: -32px; font-size: 136px; line-height: 1; }
+.pattern-sun { right: -25px; bottom: -67px; width: 160px; height: 160px; border: 1px solid currentColor; border-radius: 50%; background: repeating-conic-gradient(currentColor 0 2deg, transparent 2deg 12deg); }
+.draft-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1100px; margin: 19px auto 0; }
+.room-status { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--cream-dim); font-size: 10px; }
+.status-dot { width: 7px; height: 7px; border: 1px solid var(--orange); border-radius: 50%; }
+.start-button { display: flex; min-width: 168px; align-items: center; justify-content: space-between; border: 0; padding: 14px 16px; background: var(--orange); color: var(--ink); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; cursor: pointer; }
+.start-button:disabled { background: #49463d; color: #a9a08e; cursor: not-allowed; }
+.start-button span { font-size: 15px; }
+.coming-soon { margin: 18px 0 0; color: #817b6d; font-size: 8px; letter-spacing: .13em; text-align: center; }
+.player-setup { display: flex; align-items: end; gap: 9px; }
+.player-setup label { display: grid; gap: 6px; color: var(--cream-dim); font-size: 8px; letter-spacing: .1em; }
+.player-setup input { width: 130px; border: 1px solid var(--line); padding: 12px 10px; background: var(--ink); color: var(--cream); font-family: var(--body); font-size: 12px; letter-spacing: 0; }
+.player-setup input:focus { outline: 1px solid var(--orange); }
+.auction-screen { max-width: 1200px; min-height: calc(100vh - 155px); margin: auto; padding: 48px 7% 62px; }
+[hidden] { display: none !important; }
+.auction-topline, .auction-heading, .player-summary { display: flex; align-items: center; justify-content: space-between; }
+.auction-topline .eyebrow { margin: 0; }
+.return-link { border: 0; padding: 8px 0; background: none; color: var(--cream-dim); font-family: var(--mono); font-size: 9px; letter-spacing: .1em; cursor: pointer; }
+.return-link:hover { color: var(--orange); }
+.auction-heading { margin: 20px 0 15px; }
+.room-stamp, .song-progress, .bid-label, .controls-note, .song-tag { font-family: var(--mono); letter-spacing: .11em; }
+.room-stamp { margin: 0 0 7px; color: var(--orange); font-size: 9px; }
+.auction-heading h2 { font-size: clamp(38px, 5vw, 58px); }
+.song-progress { margin: 0; color: var(--orange); font-size: 11px; }
+.song-progress strong { font-size: 18px; }
+.song-progress span { color: var(--cream-dim); font-size: 9px; }
+.auction-layout { display: grid; grid-template-columns: 1.5fr .7fr; align-items: center; gap: clamp(24px, 5vw, 66px); }
+.current-song { display: flex; min-height: 330px; align-items: center; gap: clamp(28px, 6vw, 76px); padding: 20px 0 30px 12px; }
+.album-art { position: relative; z-index: 1; display: grid; width: min(48%, 300px); flex: 0 0 48%; aspect-ratio: 1; place-items: center; overflow: visible; background: #c86238; color: var(--ink); font-family: var(--display); font-size: clamp(23px, 4vw, 44px); font-weight: 900; line-height: .85; letter-spacing: -.08em; transform: rotate(-4deg); box-shadow: 8px 10px 0 rgba(0,0,0,.24); }
+.album-art::before { position: absolute; inset: 12px; border: 1px solid rgba(32,30,26,.38); content: ""; }
+.album-title-mark { position: relative; z-index: 2; margin: 20px 0 0 5px; }
+.mini-record { position: absolute; z-index: -1; top: 17%; right: -29%; display: grid; width: 75%; aspect-ratio: 1; place-items: center; border: 1px solid rgba(241,231,211,.27); border-radius: 50%; background: #1b1a17; box-shadow: 5px 7px 13px rgba(0,0,0,.3), inset 0 0 0 5px #292722, inset 0 0 0 7px #1b1a17, inset 0 0 0 10px #292722, inset 0 0 0 12px #1b1a17, inset 0 0 0 16px #292722, inset 0 0 0 18px #1b1a17; }
+.mini-record::before { position: absolute; inset: 14%; border: 1px solid rgba(241,231,211,.13); border-radius: 50%; content: ""; }
+.mini-record i { width: 20%; aspect-ratio: 1; border: 1px solid var(--ink); border-radius: 50%; background: var(--orange); }
+.album-center { position: absolute; z-index: 3; width: 9px; height: 9px; border: 2px solid var(--ink); border-radius: 50%; background: var(--cream); }
+.song-info { position: relative; z-index: 2; min-width: 0; }
+.song-info .eyebrow { margin: 0 0 15px; font-size: 8px; }
+.auction-star { padding-left: 8px; color: var(--cream); font-size: 15px; }
+.song-info h3 { max-width: 430px; margin: 0; font-family: var(--display); font-size: clamp(32px, 4.5vw, 54px); letter-spacing: -.055em; line-height: 1; }
+.artist-name { margin: 10px 0 30px; color: var(--cream-dim); font-size: clamp(16px, 2vw, 20px); }
+.song-tag { margin: 0; color: #a59b85; font-size: 8px; }
+.song-tag span { color: var(--orange); }
+.bid-panel { position: relative; display: flex; min-height: 270px; flex-direction: column; align-items: center; justify-content: center; padding: 22px 15px; text-align: center; }
+.bid-label { margin: 0; color: var(--cream-dim); font-size: 9px; }
+.bid-amount { margin: 1px 0 8px; color: var(--orange); font-family: var(--display); font-size: clamp(78px, 10vw, 112px); font-weight: 900; letter-spacing: -.08em; line-height: 1; }
+.bid-amount span { font-size: inherit; }
+.turn-label { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--mono); font-size: 9px; letter-spacing: .07em; }
+.turn-light { width: 7px; height: 7px; border-radius: 50%; background: #d7a54e; box-shadow: 0 0 10px #d7a54e; }
+.bid-buttons { display: flex; width: 100%; gap: 8px; margin-top: 19px; }
+.bid-buttons button { flex: 1; border: 1px solid #655d4d; padding: 13px 8px; background: transparent; color: #a59b85; font-family: var(--mono); font-size: 9px; letter-spacing: .08em; cursor: not-allowed; }
+.bid-buttons button:last-child { border-color: var(--orange); background: var(--orange); color: var(--ink); }
+.bid-buttons button span { color: var(--orange); }
+.controls-note { margin: 10px 0 0; color: #817b6d; font-size: 7px; }
+.players-lineups { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 48px); margin-top: 16px; padding-top: 19px; border-top: 1px solid var(--line); }
+.player-board { min-width: 0; padding: 0; }
+.player-summary .eyebrow { margin: 0 0 5px; font-size: 8px; }
+.player-summary h3 { max-width: 230px; margin: 0; overflow: hidden; font-family: var(--display); font-size: 22px; text-overflow: ellipsis; white-space: nowrap; }
+.budget { margin: 0; color: var(--orange); font-family: var(--display); font-size: 27px; font-weight: 800; }
+.budget span { color: var(--cream-dim); font-family: var(--mono); font-size: 8px; letter-spacing: .1em; }
+.lineup { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 13px 0 0; padding: 0; list-style: none; }
+.lineup li { display: flex; min-height: 47px; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 5px; border-top: 1px solid rgba(241,231,211,.2); padding: 6px 3px 0; color: #817b6d; font-family: var(--mono); font-size: 7px; letter-spacing: .06em; }
+.lineup li span:first-child { color: var(--orange); font-size: 8px; }
+.lineup li span:first-child { color: var(--orange); }
+.site-footer { min-height: 79px; border-top: 1px solid var(--line); }
+.site-footer > span, .back-top { color: #908875; font-size: 8px; letter-spacing: .1em; }
+.back-top { text-decoration: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@media (max-width: 760px) {
+  .site-header, .site-footer { padding-right: 5%; padding-left: 5%; }
+  .header-note { display: none; }
+  .hero { grid-template-columns: 1fr .8fr; gap: 3%; min-height: auto; padding: 65px 7% 78px; }
+  .hero-art { min-width: 0; }
+  .art-sticker { width: 55px; height: 55px; font-size: 9px; }
+  .art-sticker span { font-size: 7px; }
+  .rooms-section { padding-right: 7%; padding-left: 7%; }
+  .room-grid { grid-template-columns: repeat(2, 1fr); }
+  .room-card { min-height: 135px; }
+}
+@media (max-width: 520px) {
+  .site-header { height: 64px; }
+  .issue-label { font-size: 8px; }
+  .hero { display: flex; flex-direction: column; align-items: stretch; gap: 36px; padding: 55px 8% 72px; }
+  h1 { font-size: clamp(88px, 24vw, 120px); }
+  .hero-art { width: 100%; max-width: none; aspect-ratio: 1.25 / 1; }
+  .record { width: min(68%, 270px); }
+  .hero-rule { right: 8%; left: 8%; }
+  .rooms-section { padding: 58px 6% 38px; }
+  .section-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .section-note br { display: none; }
+  .room-grid { gap: 8px; }
+  .room-card { min-height: 125px; padding: 12px; }
+  .room-index { font-size: 7px; }
+  .room-name { font-size: clamp(21px, 7vw, 28px); }
+  .draft-bar { align-items: stretch; flex-direction: column; gap: 15px; }
+  .player-setup { display: grid; grid-template-columns: 1fr 1fr; }
+  .player-setup label { min-width: 0; }
+  .player-setup input { width: 100%; }
+  .player-setup .start-button { grid-column: 1 / -1; width: 100%; }
+  .coming-soon { max-width: 280px; margin: 16px auto 0; line-height: 1.7; }
+  .site-footer { min-height: 72px; }
+  .site-footer > span { display: none; }
+  .auction-screen { padding: 35px 6% 45px; }
+  .auction-topline { align-items: flex-start; gap: 12px; }
+  .auction-topline .eyebrow { font-size: 8px; }
+  .return-link { font-size: 8px; }
+  .auction-heading { align-items: flex-end; gap: 10px; }
+  .song-progress { max-width: 105px; text-align: right; line-height: 1.6; }
+  .auction-layout, .players-lineups { grid-template-columns: 1fr; }
+  .current-song { min-height: 210px; gap: 20px; padding: 22px; }
+  .album-art { width: min(42%, 180px); flex-basis: 42%; }
+  .artist-name { margin-bottom: 16px; }
+  .bid-panel { min-height: 230px; }
+  .player-board { padding: 16px; }
+}
+
+/* Auction screen: a brighter, more compact game layout. */
+#auction-screen {
+  max-width: none;
+  min-height: calc(100vh - 155px);
+  padding: 27px max(6%, calc((100% - 1100px) / 2)) 32px;
+  background: #e8deca;
+  color: var(--ink);
+}
+#auction-screen .auction-topline .eyebrow,
+#auction-screen .room-stamp,
+#auction-screen .song-info .eyebrow,
+#auction-screen .player-summary .eyebrow { color: #a94c2d; }
+#auction-screen .return-link { color: #514b3e; }
+#auction-screen .return-link:hover { color: #a94c2d; }
+#auction-screen .auction-heading { margin: 12px 0 8px; }
+#auction-screen .auction-heading h2 { font-size: clamp(34px, 4vw, 46px); }
+#auction-screen .auction-heading h2 em { color: #a94c2d; }
+#auction-screen .song-progress { color: #a94c2d; }
+#auction-screen .song-progress span { color: #625b4e; }
+#auction-screen .auction-layout { grid-template-columns: 1.25fr .75fr; gap: 22px; }
+#auction-screen .current-song {
+  min-height: 250px;
+  gap: clamp(24px, 4vw, 52px);
+  padding: 8px 0 12px 10px;
+}
+#auction-screen .album-art {
+  width: min(41%, 235px);
+  flex-basis: 41%;
+  box-shadow: 5px 6px 0 rgba(32,30,26,.16);
+}
+#auction-screen .mini-record {
+  top: 18%;
+  right: -17%;
+  width: 58%;
+  opacity: .62;
+}
+#auction-screen .song-info h3 { color: var(--ink); font-size: clamp(29px, 3.8vw, 45px); }
+#auction-screen .artist-name { margin: 8px 0 18px; color: #514b3e; font-size: 17px; }
+#auction-screen .song-tag { color: #716855; }
+#auction-screen .bid-panel {
+  min-height: 230px;
+  padding: 14px 22px;
+  background: #d9e0d1;
+}
+#auction-screen .bid-label,
+#auction-screen .turn-label { color: #343a32; }
+#auction-screen .bid-amount { margin: 0 0 2px; color: #a94c2d; font-size: clamp(68px, 8vw, 88px); }
+#auction-screen .turn-light { background: #788b70; box-shadow: none; }
+#auction-screen .bid-buttons { max-width: 330px; margin-top: 13px; }
+#auction-screen .bid-buttons button {
+  border-color: #778773;
+  border-radius: 2px;
+  padding: 11px 8px;
+  color: #465344;
+}
+#auction-screen .bid-buttons button:last-child { border-color: var(--orange); background: var(--orange); color: var(--ink); }
+#auction-screen .controls-note { color: #64705e; }
+#auction-screen .players-lineups {
+  gap: 28px;
+  margin-top: 8px;
+  padding-top: 13px;
+  border-color: rgba(32,30,26,.2);
+}
+#auction-screen .player-summary { align-items: center; }
+#auction-screen .player-summary h3 { color: var(--ink); font-family: var(--body); font-size: 16px; font-weight: 700; letter-spacing: 0; }
+#auction-screen .player-summary .eyebrow { margin-bottom: 3px; }
+#auction-screen .budget { color: #a94c2d; font-family: var(--body); font-size: 20px; font-weight: 700; }
+#auction-screen .budget span { color: #625b4e; font-size: 8px; }
+#auction-screen .lineup { gap: 5px; margin-top: 8px; }
+#auction-screen .lineup li {
+  min-height: 31px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  border: 0;
+  border-radius: 2px;
+  padding: 5px 6px;
+  background: rgba(255,255,255,.48);
+  color: #756e60;
+  font-size: 6px;
+}
+#auction-screen .lineup li span:first-child { font-size: 7px; }
+
+@media (max-width: 760px) {
+  #auction-screen { padding: 25px 6% 32px; }
+  #auction-screen .auction-layout { gap: 15px; }
+  #auction-screen .current-song { min-height: 210px; }
+  #auction-screen .bid-panel { min-height: 210px; }
+  #auction-screen .players-lineups { gap: 18px; }
+}
+
+@media (max-width: 520px) {
+  #auction-screen { padding: 22px 6% 28px; }
+  #auction-screen .auction-heading { margin: 13px 0 7px; }
+  #auction-screen .auction-layout { gap: 8px; }
+  #auction-screen .current-song { min-height: 190px; gap: 20px; padding: 8px 0 14px 5px; }
+  #auction-screen .album-art { width: min(39%, 160px); flex-basis: 39%; }
+  #auction-screen .mini-record { right: -13%; width: 48%; }
+  #auction-screen .song-info h3 { font-size: clamp(27px, 8vw, 36px); }
+  #auction-screen .artist-name { margin: 7px 0 14px; font-size: 15px; }
+  #auction-screen .bid-panel { min-height: 200px; }
+  #auction-screen .players-lineups { gap: 16px; margin-top: 14px; }
+  #auction-screen .lineup { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #auction-screen .lineup li { min-height: 34px; flex-direction: column; align-items: flex-start; gap: 3px; padding: 5px 4px; }
+}
+
+/* Keep the auction focused on the song, the turn, and the players. */
+#auction-screen {
+  background: #24221f;
+  color: var(--cream);
+  padding-top: 22px;
+  padding-bottom: 26px;
+}
+#auction-screen .auction-topline { min-height: 22px; }
+#auction-screen .room-stamp { margin: 0; color: var(--orange); font-size: 10px; }
+#auction-screen .return-link { color: var(--cream-dim); }
+#auction-screen .auction-heading { margin: 8px 0 4px; }
+#auction-screen .auction-heading h2 { color: var(--cream); font-size: clamp(29px, 3.2vw, 38px); }
+#auction-screen .auction-heading h2 em { color: var(--orange); }
+#auction-screen .auction-instructions { margin: 6px 0 0; color: var(--cream-dim); font-size: 13px; }
+#auction-screen .song-progress { color: var(--cream-dim); font-family: var(--mono); font-size: 12px; }
+#auction-screen .auction-layout { grid-template-columns: 1.25fr .75fr; gap: 18px; }
+#auction-screen .current-song { min-height: 225px; gap: clamp(22px, 4vw, 48px); padding: 8px 0 10px 9px; }
+#auction-screen .album-art { width: min(38%, 220px); flex-basis: 38%; }
+#auction-screen .mini-record { right: -12%; width: 49%; opacity: .35; }
+#auction-screen .song-info h3 { color: var(--cream); font-size: clamp(30px, 4vw, 46px); }
+#auction-screen .artist-name { margin: 9px 0 0; color: var(--cream-dim); font-size: 16px; }
+#auction-screen .bid-panel { min-height: 215px; padding: 14px 18px; background: #302d27; }
+#auction-screen .turn-label { order: 0; margin-bottom: 2px; color: var(--cream); font-family: var(--body); font-size: 15px; font-weight: 700; letter-spacing: 0; }
+#auction-screen .turn-light { background: #929b78; }
+#auction-screen .bid-amount { order: 1; margin: 0; color: var(--orange); font-size: clamp(64px, 7vw, 82px); }
+#auction-screen .bid-label { order: 2; margin: -3px 0 0; color: var(--cream-dim); font-size: 8px; }
+#auction-screen .bid-status { order: 3; margin: 5px 0 0; color: var(--cream); font-family: var(--body); font-size: 13px; }
+#auction-screen .bid-limit-note { order: 4; margin: 4px 0 0; color: var(--cream-dim); font-size: 10px; }
+#auction-screen .round-message { order: 5; }
+#auction-screen .bid-error { order: 5; margin: 5px 0 0; color: var(--orange); font-family: var(--body); font-size: 12px; line-height: 1.35; }
+#auction-screen .bid-buttons { order: 6; max-width: 310px; margin-top: 12px; }
+#auction-screen .bid-buttons button { border-radius: 0; border-color: #716b5d; color: var(--cream); text-transform: none; }
+#auction-screen .place-bid-controls { display: flex; min-width: 0; flex: 1.2; align-items: stretch; border: 1px solid #716b5d; background: #24221f; }
+#auction-screen .place-bid-controls > span { display: flex; align-items: center; padding-left: 10px; color: var(--orange); font-family: var(--body); font-size: 16px; }
+#auction-screen .place-bid-controls input { width: 58px; min-width: 0; flex: 1; border: 0; padding: 9px 4px; outline: 0; background: transparent; color: var(--cream); font-family: var(--body); font-size: 16px; text-align: center; }
+#auction-screen .place-bid-controls input:focus { box-shadow: inset 0 0 0 1px var(--orange); }
+#auction-screen .place-bid-controls button { flex: 1.2; border: 0; border-left: 1px solid var(--orange); background: var(--orange); color: var(--ink); font-weight: 700; }
+#auction-screen #pass-button { flex: 1; }
+#auction-screen .players-lineups { gap: 30px; margin-top: 4px; padding-top: 10px; border-color: rgba(241,231,211,.18); }
+#auction-screen .player-summary { min-height: 25px; align-items: flex-start; }
+#auction-screen .player-summary h3 { color: var(--cream); font-size: 15px; }
+#auction-screen .budget { margin: 3px 0 0; color: var(--orange); font-family: var(--body); font-size: 12px; font-weight: 600; }
+#auction-screen .lineup { grid-template-columns: repeat(5, 30px); gap: 5px; margin-top: 6px; }
+#auction-screen .lineup li,
+#auction-screen .lineup li span:first-child {
+  min-height: 23px;
+  justify-content: center;
+  border: 1px solid rgba(241,231,211,.24);
+  border-radius: 50%;
+  padding: 0;
+  background: transparent;
+  color: var(--cream-dim);
+  font-size: 8px;
+}
+
+@media (max-width: 760px) {
+  #auction-screen { padding: 22px 6% 28px; }
+  #auction-screen .auction-layout { gap: 12px; }
+  #auction-screen .players-lineups { gap: 18px; }
+}
+@media (max-width: 520px) {
+  #auction-screen .auction-heading { margin: 9px 0 5px; }
+  #auction-screen .auction-heading h2 { font-size: 30px; }
+  #auction-screen .current-song { min-height: 170px; }
+  #auction-screen .album-art { width: min(39%, 150px); flex-basis: 39%; }
+  #auction-screen .mini-record { right: -10%; width: 43%; }
+  #auction-screen .song-info h3 { font-size: clamp(25px, 7vw, 34px); }
+  #auction-screen .artist-name { font-size: 14px; }
+  #auction-screen .players-lineups { gap: 14px; margin-top: 11px; }
+  #auction-screen .player-summary h3 { max-width: 125px; font-size: 13px; }
+  #auction-screen .bid-buttons { max-width: 100%; flex-direction: column; }
+  #auction-screen .place-bid-controls { width: 100%; min-height: 46px; flex: 0 0 auto; }
+  #auction-screen #pass-button { width: 100%; min-height: 46px; flex: 0 0 auto; }
+}
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+
+#auction-screen .album-art:not(.has-artwork) {
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+#auction-screen .album-art:not(.has-artwork)::before { display: none; }
+#auction-screen .album-art img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#auction-screen .song-info { min-width: 0; }
+#auction-screen .song-status { max-width: 310px; margin: 12px 0 0; color: var(--cream-dim); font-size: 13px; line-height: 1.5; }
+#auction-screen .retry-button {
+  margin-top: 12px;
+  border: 1px solid var(--orange);
+  padding: 9px 12px;
+  background: var(--orange);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+#auction-screen .bid-buttons button { cursor: pointer; }
+#auction-screen .bid-buttons button:disabled { cursor: not-allowed; opacity: .42; }
+#auction-screen .round-message {
+  max-width: 300px;
+  margin: 6px 0 0;
+  color: var(--cream);
+  font-family: var(--body);
+  font-size: 12px;
+  line-height: 1.4;
+}
+#auction-screen .lineup li img {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+#auction-screen .results-screen { padding: 8px 0 18px; }
+#auction-screen .results-screen > h2 { margin: 5px 0 18px; color: var(--cream); font-size: clamp(34px, 4vw, 46px); }
+#auction-screen .results-screen > h2 em { color: var(--orange); }
+#auction-screen .results-players { display: flex; gap: 24px; }
+#auction-screen .result-player { min-width: 0; flex: 1; }
+#auction-screen .result-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 9px; }
+#auction-screen .result-summary h3 { margin: 0; overflow: hidden; color: var(--cream); font-family: var(--body); font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+#auction-screen .result-summary p { flex: 0 0 auto; margin: 0; color: var(--orange); font-size: 13px; }
+#auction-screen .result-lineup { display: flex; flex-direction: column; gap: 5px; margin: 9px 0 0; padding: 0; list-style: none; }
+#auction-screen .result-lineup li { display: flex; min-height: 49px; align-items: center; gap: 10px; border-bottom: 1px solid rgba(241,231,211,.1); padding: 4px 0; }
+#auction-screen .result-lineup li > small { width: 20px; color: var(--orange); font-family: var(--mono); font-size: 8px; }
+#auction-screen .result-lineup img { width: 40px; height: 40px; flex: 0 0 40px; object-fit: cover; }
+#auction-screen .result-lineup li > div { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+#auction-screen .result-lineup strong { overflow: hidden; color: var(--cream); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+#auction-screen .result-lineup li span { color: var(--cream-dim); font-size: 10px; }
+#auction-screen .new-draft-button { margin-top: 20px; }
+@media (max-width: 520px) {
+  #auction-screen .results-players { flex-direction: column; gap: 22px; }
+  #auction-screen .results-screen > h2 { font-size: 34px; }
+  #auction-screen .result-lineup img { width: 36px; height: 36px; flex-basis: 36px; }
+}
+
+.saved-draft-prompt { display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 1100px; margin: 18px auto 0; border-left: 2px solid var(--orange); padding: 11px 14px; background: rgba(241,231,211,.06); }
+.saved-draft-prompt p { margin: 0; color: var(--cream); font-size: 12px; }
+.hero-copy .saved-draft-prompt { align-items: flex-start; flex-direction: column; width: 100%; margin: 17px 0 0; }
+.saved-draft-actions { display: flex; align-items: center; gap: 14px; }
+.saved-draft-actions .start-button { min-width: 145px; padding: 10px 12px; }
+.fresh-draft-link { border: 0; padding: 8px 0; background: none; color: var(--cream-dim); font-family: var(--mono); font-size: 9px; letter-spacing: .08em; cursor: pointer; }
+.fresh-draft-link:hover { color: var(--orange); }
+.results-actions { display: flex; align-items: center; gap: 15px; }
+.copy-results-wrap { display: flex; align-items: center; gap: 10px; }
+.copy-results-button { margin-top: 20px; border: 1px solid var(--cream-dim); padding: 13px 15px; background: transparent; color: var(--cream); font-family: var(--mono); font-size: 9px; letter-spacing: .08em; cursor: pointer; }
+.copy-results-button:hover { border-color: var(--orange); color: var(--orange); }
+#copy-status { max-width: 220px; margin: 20px 0 0; color: var(--cream-dim); font-size: 11px; line-height: 1.4; }
+@media (max-width: 760px) {
+  .saved-draft-prompt { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 520px) {
+  .saved-draft-actions { width: 100%; }
+  .saved-draft-actions .start-button { flex: 1; }
+  .results-actions { align-items: flex-start; flex-direction: column; gap: 0; }
+  .copy-results-button { margin-top: 10px; }
+  #copy-status { margin-top: 10px; }
+}
