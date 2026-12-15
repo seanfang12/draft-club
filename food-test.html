@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#D3C6B4">
+  <title>Food API Test</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 20px;
+      background: #D3C6B4;
+      color: #252522;
+      font-family: Arial, sans-serif;
+    }
+    main { max-width: 620px; margin: 0 auto; }
+    h1 { margin: 0 0 24px; font-size: clamp(32px, 7vw, 48px); }
+    button {
+      border: 0;
+      padding: 13px 18px;
+      background: #9a573d;
+      color: #fffdfa;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:disabled { cursor: wait; opacity: .65; }
+    #status { min-height: 24px; margin: 18px 0; color: #55534c; }
+    #meal-result img { display: block; width: 100%; height: auto; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Food API Test</h1>
+    <button id="get-meal" type="button">Get Random Meal</button>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="meal-result" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const getMealButton = document.querySelector("#get-meal");
+    const statusMessage = document.querySelector("#status");
+    const mealResult = document.querySelector("#meal-result");
+
+    async function getRandomMeal() {
+      getMealButton.disabled = true;
+      statusMessage.textContent = "Loading a meal…";
+      mealResult.replaceChildren();
+
+      try {
+        const response = await fetch("https://www.themealdb.com/api/json/v1/1/random.php");
+        if (!response.ok) {
+          throw new Error("The request did not succeed.");
+        }
+
+        const data = await response.json();
+        if (!data.meals || data.meals.length === 0) {
+          throw new Error("No meal was returned.");
+        }
+
+        const meal = data.meals[0];
+        const mealName = document.createElement("h2");
+        mealName.textContent = meal.strMeal;
+
+        const mealImage = document.createElement("img");
+        mealImage.src = meal.strMealThumb;
+        mealImage.alt = meal.strMeal;
+
+        mealResult.append(mealName, mealImage);
+        statusMessage.textContent = "Here’s a random meal:";
+      } catch (error) {
+        statusMessage.textContent = "Sorry, we couldn’t load a meal. Check your connection and try again.";
+      } finally {
+        getMealButton.disabled = false;
+      }
+    }
+
+    getMealButton.addEventListener("click", getRandomMeal);
+  </script>
+</body>
+</html>
