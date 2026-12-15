@@ -7,16 +7,18 @@ const homeScreen = document.querySelector(".hero");
 const roomsScreen = document.querySelector(".rooms-section");
 const clubHomeScreen = document.querySelector("#club-home");
 const modeSelectionScreen = document.querySelector("#mode-selection");
-const foodBuilderScreen = document.querySelector("#food-builder-screen");
-const foodPriceBoard = document.querySelector("#food-price-board");
-const foodLineupCount = document.querySelector("#food-lineup-count");
-const foodBudgetRemaining = document.querySelector("#food-budget-remaining");
-const foodSelectionMessage = document.querySelector("#food-selection-message");
-const finishFoodDraftButton = document.querySelector("#finish-food-draft");
-const foodResultsScreen = document.querySelector("#food-builder-results");
-const foodResultsLineup = document.querySelector("#food-results-lineup");
-const foodResultsSpent = document.querySelector("#food-results-spent");
-const foodResultsRemaining = document.querySelector("#food-results-remaining");
+const builderScreen = document.querySelector("#builder-screen");
+const builderPriceBoard = document.querySelector("#builder-price-board");
+const builderLineupCount = document.querySelector("#builder-lineup-count");
+const builderBudgetRemaining = document.querySelector("#builder-budget-remaining");
+const builderSelectionMessage = document.querySelector("#builder-selection-message");
+const finishBuilderDraftButton = document.querySelector("#finish-builder-draft");
+const builderResultsScreen = document.querySelector("#builder-results-screen");
+const builderResultsLineup = document.querySelector("#builder-results-lineup");
+const builderResultsTitle = document.querySelector("#builder-results-title");
+const builderResultsTypeLabel = document.querySelector("#builder-results-type-label");
+const builderResultsSpent = document.querySelector("#builder-results-spent");
+const builderResultsRemaining = document.querySelector("#builder-results-remaining");
 const foodAuctionScreen = document.querySelector("#food-auction-screen");
 const foodAuctionSetup = document.querySelector("#food-auction-setup");
 const foodAuctionPreview = document.querySelector("#food-auction-preview");
@@ -64,9 +66,10 @@ const copyStatus = document.querySelector("#copy-status");
 const savedGameKey = "auxDraftSavedGame";
 let selectedRoom = "";
 let selectedCategory = "";
-let selectedFoods = [];
-let foodBudget = 20;
-let foodBoardBuilt = false;
+const builderBoards = { Food: [], Gym: [] };
+const builderSelections = { Food: [], Gym: [] };
+const builderBudgets = { Food: 20, Gym: 20 };
+let activeBuilderCategory = "";
 let foodAuctionFoods = [];
 let foodAuctionPlayers = [];
 let foodAuctionCurrentIndex = 0;
@@ -926,22 +929,24 @@ function openModeSelection(category) {
 
   const musicAuctionAvailable = category === "Music";
   const foodAuctionAvailable = category === "Food";
-  const foodBuilderAvailable = category === "Food";
+  const builderAvailable = category === "Food" || category === "Gym";
   auctionModeButton.disabled = !musicAuctionAvailable && !foodAuctionAvailable;
   auctionModeStatus.textContent = musicAuctionAvailable || foodAuctionAvailable ? "AVAILABLE NOW" : "COMING SOON";
   auctionModeDescription.textContent = musicAuctionAvailable
     ? "Choose a genre, then bid on songs."
     : foodAuctionAvailable ? "Set up a two-player food auction." : `${category} drafts are coming soon.`;
-  builderModeButton.disabled = !foodBuilderAvailable;
-  builderModeStatus.textContent = foodBuilderAvailable ? "BOARD PREVIEW" : "COMING SOON";
-  document.querySelector("#builder-mode-description").textContent = foodBuilderAvailable
-    ? "View 25 foods across five price tiers."
+  builderModeButton.disabled = !builderAvailable;
+  builderModeStatus.textContent = builderAvailable ? "AVAILABLE NOW" : "COMING SOON";
+  document.querySelector("#builder-mode .mode-arrow").textContent = builderAvailable ? "↗" : "—";
+  document.querySelector("#builder-mode-description").textContent = category === "Food"
+    ? "Build a five-item food lineup for $20."
+    : category === "Gym" ? "Build a five-exercise lineup for $20."
     : "The $20 Builder is coming soon.";
 
   clubHomeScreen.hidden = true;
   modeSelectionScreen.hidden = false;
-  foodBuilderScreen.hidden = true;
-  foodResultsScreen.hidden = true;
+  builderScreen.hidden = true;
+  builderResultsScreen.hidden = true;
   foodAuctionScreen.hidden = true;
   homeScreen.hidden = true;
   roomsScreen.hidden = true;
@@ -1238,23 +1243,36 @@ document.querySelector("#food-auction-modes").addEventListener("click", () => op
 document.querySelector("#food-auction-home").addEventListener("click", returnToClubHome);
 document.querySelector("#food-auction-play-again").addEventListener("click", startFoodAuctionRound);
 
-function pickFiveFoods(price) {
-  const foodsInTier = foods.filter((food) => food.price === price);
+function pickFiveBuilderItems(price, category) {
+  const availableItems = category === "Gym" ? exercises : foods;
+  const itemsInTier = availableItems.filter((item) => item.price === price);
 
-  for (let i = foodsInTier.length - 1; i > 0; i--) {
+  for (let i = itemsInTier.length - 1; i > 0; i--) {
     const randomIndex = Math.floor(Math.random() * (i + 1));
-    [foodsInTier[i], foodsInTier[randomIndex]] = [foodsInTier[randomIndex], foodsInTier[i]];
+    [itemsInTier[i], itemsInTier[randomIndex]] = [itemsInTier[randomIndex], itemsInTier[i]];
   }
 
-  return foodsInTier.slice(0, 5);
+  return itemsInTier.slice(0, 5);
 }
 
-function buildFoodBoard() {
-  foodPriceBoard.replaceChildren();
-  selectedFoods = [];
-  foodBudget = 20;
-  foodSelectionMessage.textContent = "";
-  updateFoodBuilderSummary();
+function buildBuilderBoard(category, startFresh = false) {
+  activeBuilderCategory = category;
+  builderPriceBoard.replaceChildren();
+  builderSelectionMessage.textContent = "";
+  document.querySelector("#builder-type-label").textContent = `${category.toUpperCase()} BUILDER`;
+  document.querySelector("#builder-title").textContent = category === "Gym" ? "Build your training lineup." : "Build your lineup.";
+  document.querySelector("#builder-price-board").setAttribute("aria-label", `${category} options by price tier`);
+
+  if (startFresh || builderBoards[category].length === 0) {
+    builderBoards[category] = [];
+    builderSelections[category] = [];
+    builderBudgets[category] = 20;
+    [5, 4, 3, 2, 1].forEach((price) => {
+      builderBoards[category].push(...pickFiveBuilderItems(price, category));
+    });
+  }
+
+  updateBuilderSummary();
 
   [5, 4, 3, 2, 1].forEach((price) => {
     const tier = document.createElement("section");
@@ -1263,123 +1281,131 @@ function buildFoodBoard() {
     const heading = document.createElement("h2");
     heading.textContent = `$${price}`;
 
-    const foodsList = document.createElement("ul");
-    pickFiveFoods(price).forEach((food) => {
-      const foodItem = document.createElement("li");
+    const itemsList = document.createElement("ul");
+    builderBoards[category].filter((item) => item.price === price).forEach((item) => {
+      const listItem = document.createElement("li");
       const foodButton = document.createElement("button");
       foodButton.type = "button";
       foodButton.className = "food-option";
-      foodButton.textContent = food.name;
-      foodButton.dataset.name = food.name;
-      foodButton.dataset.price = String(food.price);
-      foodButton.setAttribute("aria-pressed", "false");
-      foodButton.addEventListener("click", selectFood);
-      foodItem.append(foodButton);
-      foodsList.append(foodItem);
+      foodButton.textContent = item.name;
+      foodButton.dataset.name = item.name;
+      foodButton.dataset.price = String(item.price);
+      const isSelected = builderSelections[category].some((selectedItem) =>
+        selectedItem.name === item.name && selectedItem.price === item.price
+      );
+      foodButton.classList.toggle("is-selected", isSelected);
+      foodButton.setAttribute("aria-pressed", String(isSelected));
+      foodButton.addEventListener("click", selectBuilderItem);
+      listItem.append(foodButton);
+      itemsList.append(listItem);
     });
 
-    tier.append(heading, foodsList);
-    foodPriceBoard.append(tier);
+    tier.append(heading, itemsList);
+    builderPriceBoard.append(tier);
   });
 }
 
-function updateFoodBuilderSummary() {
-  foodBudgetRemaining.textContent = `$${foodBudget}`;
-  foodLineupCount.textContent = `${selectedFoods.length} / 5`;
-  finishFoodDraftButton.disabled = selectedFoods.length !== 5;
+function updateBuilderSummary() {
+  const selection = builderSelections[activeBuilderCategory];
+  builderBudgetRemaining.textContent = `$${builderBudgets[activeBuilderCategory]}`;
+  builderLineupCount.textContent = `${selection.length} / 5`;
+  finishBuilderDraftButton.disabled = selection.length !== 5;
 }
 
-function showFoodResults() {
-  if (selectedFoods.length !== 5) return;
+function showBuilderResults() {
+  const selection = builderSelections[activeBuilderCategory];
+  if (selection.length !== 5) return;
 
-  foodResultsLineup.replaceChildren();
-  selectedFoods.forEach((food) => {
-    const item = document.createElement("li");
+  builderResultsLineup.replaceChildren();
+  selection.forEach((selectedItem) => {
+    const listItem = document.createElement("li");
     const name = document.createElement("span");
     const price = document.createElement("strong");
-    name.textContent = food.name;
-    price.textContent = `$${food.price}`;
-    item.append(name, price);
-    foodResultsLineup.append(item);
+    name.textContent = selectedItem.name;
+    price.textContent = `$${selectedItem.price}`;
+    listItem.append(name, price);
+    builderResultsLineup.append(listItem);
   });
 
-  foodResultsSpent.textContent = `$${20 - foodBudget}`;
-  foodResultsRemaining.textContent = `$${foodBudget}`;
-  foodBuilderScreen.hidden = true;
-  foodResultsScreen.hidden = false;
+  const builderName = activeBuilderCategory === "Gym" ? "GYM BUILDER" : "FOOD BUILDER";
+  document.querySelector("#builder-results-type-label").textContent = builderName;
+  builderResultsTitle.textContent = activeBuilderCategory === "Gym" ? "Your training lineup." : "Your lineup.";
+  builderResultsLineup.setAttribute("aria-label", `Your five selected ${activeBuilderCategory === "Gym" ? "exercises" : "foods"}`);
+  builderResultsSpent.textContent = `$${20 - builderBudgets[activeBuilderCategory]}`;
+  builderResultsRemaining.textContent = `$${builderBudgets[activeBuilderCategory]}`;
+  builderScreen.hidden = true;
+  builderResultsScreen.hidden = false;
   window.scrollTo(0, 0);
 }
 
-function selectFood(event) {
+function selectBuilderItem(event) {
   const foodButton = event.currentTarget;
-  const foodName = foodButton.dataset.name;
-  const foodPrice = Number(foodButton.dataset.price);
+  const itemName = foodButton.dataset.name;
+  const itemPrice = Number(foodButton.dataset.price);
+  const selection = builderSelections[activeBuilderCategory];
+  const budget = builderBudgets[activeBuilderCategory];
   let selectedIndex = -1;
 
-  for (let i = 0; i < selectedFoods.length; i++) {
-    if (selectedFoods[i].name === foodName && selectedFoods[i].price === foodPrice) {
+  for (let i = 0; i < selection.length; i++) {
+    if (selection[i].name === itemName && selection[i].price === itemPrice) {
       selectedIndex = i;
       break;
     }
   }
 
   if (selectedIndex !== -1) {
-    selectedFoods.splice(selectedIndex, 1);
-    foodBudget += foodPrice;
+    selection.splice(selectedIndex, 1);
+    builderBudgets[activeBuilderCategory] += itemPrice;
     foodButton.classList.remove("is-selected");
     foodButton.setAttribute("aria-pressed", "false");
-    foodSelectionMessage.textContent = "";
-    updateFoodBuilderSummary();
+    builderSelectionMessage.textContent = "";
+    updateBuilderSummary();
     return;
   }
 
-  if (selectedFoods.length >= 5) {
-    foodSelectionMessage.textContent = "Your lineup is full. Remove a food to choose another.";
+  if (selection.length >= 5) {
+    builderSelectionMessage.textContent = "Your lineup is full. Remove an item to choose another.";
     return;
   }
 
-  if (foodPrice > foodBudget) {
-    foodSelectionMessage.textContent = "That food would put you over your $20 budget.";
+  if (itemPrice > budget) {
+    builderSelectionMessage.textContent = "That item would put you over your $20 budget.";
     return;
   }
 
-  selectedFoods.push({ name: foodName, price: foodPrice });
-  foodBudget -= foodPrice;
+  selection.push({ name: itemName, price: itemPrice });
+  builderBudgets[activeBuilderCategory] -= itemPrice;
   foodButton.classList.add("is-selected");
   foodButton.setAttribute("aria-pressed", "true");
-  foodSelectionMessage.textContent = "";
-  updateFoodBuilderSummary();
+  builderSelectionMessage.textContent = "";
+  updateBuilderSummary();
 }
 
 builderModeButton.addEventListener("click", () => {
-  if (selectedCategory !== "Food" || builderModeButton.disabled) return;
+  if ((selectedCategory !== "Food" && selectedCategory !== "Gym") || builderModeButton.disabled) return;
 
   modeSelectionScreen.hidden = true;
-  foodBuilderScreen.hidden = false;
-  if (!foodBoardBuilt) {
-    buildFoodBoard();
-    foodBoardBuilt = true;
-  }
+  builderResultsScreen.hidden = true;
+  builderScreen.hidden = false;
+  buildBuilderBoard(selectedCategory);
   window.scrollTo(0, 0);
 });
 
-document.querySelector("#back-to-food-modes").addEventListener("click", () => {
-  openModeSelection("Food");
+document.querySelector("#back-to-builder-modes").addEventListener("click", () => {
+  openModeSelection(activeBuilderCategory);
 });
 
-finishFoodDraftButton.addEventListener("click", showFoodResults);
+finishBuilderDraftButton.addEventListener("click", showBuilderResults);
 
-document.querySelector("#try-food-again").addEventListener("click", () => {
-  foodResultsScreen.hidden = true;
-  foodAuctionScreen.hidden = true;
-  foodBuilderScreen.hidden = false;
-  buildFoodBoard();
-  foodBoardBuilt = true;
+document.querySelector("#try-builder-again").addEventListener("click", () => {
+  builderResultsScreen.hidden = true;
+  builderScreen.hidden = false;
+  buildBuilderBoard(activeBuilderCategory, true);
   window.scrollTo(0, 0);
 });
 
-document.querySelector("#results-to-food-modes").addEventListener("click", () => {
-  openModeSelection("Food");
+document.querySelector("#results-to-builder-modes").addEventListener("click", () => {
+  openModeSelection(activeBuilderCategory);
 });
 
 document.querySelector("#new-draft").addEventListener("click", () => {
@@ -1392,8 +1418,8 @@ function returnToClubHome() {
   saveDraft();
   auctionScreen.hidden = true;
   modeSelectionScreen.hidden = true;
-  foodBuilderScreen.hidden = true;
-  foodResultsScreen.hidden = true;
+  builderScreen.hidden = true;
+  builderResultsScreen.hidden = true;
   foodAuctionScreen.hidden = true;
   clubHomeScreen.hidden = false;
   homeScreen.hidden = true;

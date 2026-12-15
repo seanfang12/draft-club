@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="songs.js" defer></script>
   <script src="food.js" defer></script>
+  <script src="gym.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -69,33 +70,33 @@
       <button class="back-categories" id="back-to-categories" type="button">← All categories</button>
     </section>
 
-    <section class="food-builder-screen" id="food-builder-screen" aria-labelledby="food-builder-title" hidden>
+    <section class="food-builder-screen" id="builder-screen" aria-labelledby="builder-title" hidden>
       <div class="food-builder-heading">
         <div>
-          <p class="food-builder-eyebrow">FOOD BUILDER</p>
-          <h1 id="food-builder-title">Build your lineup.</h1>
+          <p class="food-builder-eyebrow" id="builder-type-label">FOOD BUILDER</p>
+          <h1 id="builder-title">Build your lineup.</h1>
         </div>
         <div class="food-builder-summary">
-          <div><span>REMAINING BUDGET</span><strong id="food-budget-remaining">$20</strong></div>
-          <div><span>LINEUP</span><strong id="food-lineup-count">0 / 5</strong></div>
+          <div><span>REMAINING BUDGET</span><strong id="builder-budget-remaining">$20</strong></div>
+          <div><span>LINEUP</span><strong id="builder-lineup-count">0 / 5</strong></div>
         </div>
       </div>
-      <p class="food-selection-message" id="food-selection-message" role="status" aria-live="polite"></p>
-      <div class="food-price-board" id="food-price-board" aria-label="Foods by price tier"></div>
-      <button class="food-finish-button" id="finish-food-draft" type="button" disabled>Finish Draft</button>
-      <button class="back-categories" id="back-to-food-modes" type="button">← Food modes</button>
+      <p class="food-selection-message" id="builder-selection-message" role="status" aria-live="polite"></p>
+      <div class="food-price-board" id="builder-price-board" aria-label="Builder options by price tier"></div>
+      <button class="food-finish-button" id="finish-builder-draft" type="button" disabled>Finish Draft</button>
+      <button class="back-categories" id="back-to-builder-modes" type="button">← Builder modes</button>
     </section>
 
-    <section class="food-results-screen" id="food-builder-results" aria-labelledby="food-results-title" hidden>
+    <section class="food-results-screen" id="builder-results-screen" aria-labelledby="builder-results-title" hidden>
       <div class="food-results-heading">
-        <p class="food-builder-eyebrow">FOOD BUILDER</p>
-        <h1 id="food-results-title">Your lineup.</h1>
-        <p class="food-results-summary">You spent <strong id="food-results-spent">$0</strong> and have <strong id="food-results-remaining">$20</strong> remaining.</p>
+        <p class="food-builder-eyebrow" id="builder-results-type-label">FOOD BUILDER</p>
+        <h1 id="builder-results-title">Your lineup.</h1>
+        <p class="food-results-summary">You spent <strong id="builder-results-spent">$0</strong> and have <strong id="builder-results-remaining">$20</strong> remaining.</p>
       </div>
-      <ol class="food-results-lineup" id="food-results-lineup" aria-label="Your five selected foods"></ol>
+      <ol class="food-results-lineup" id="builder-results-lineup" aria-label="Your five selected items"></ol>
       <div class="food-results-actions">
-        <button class="food-finish-button" id="try-food-again" type="button">Try Again</button>
-        <button class="back-categories" id="results-to-food-modes" type="button">← Food modes</button>
+        <button class="food-finish-button" id="try-builder-again" type="button">Try Again</button>
+        <button class="back-categories" id="results-to-builder-modes" type="button">← Builder modes</button>
       </div>
     </section>
 

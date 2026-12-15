@@ -898,6 +898,7 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
 .food-price-tier ul { margin: 0; padding: 0; list-style: none; }
 .food-price-tier li { min-height: 45px; border-top: 1px solid var(--club-line); padding: 0; }
 .food-option { display: block; width: 100%; min-height: 44px; border: 1px solid transparent; padding: 8px 7px; background: transparent; color: var(--club-ink); font-size: 12px; line-height: 1.4; text-align: left; cursor: pointer; }
+.food-option { overflow-wrap: anywhere; }
 .food-option:hover { background: #DED0BD; }
 .food-option.is-selected { border-color: var(--club-accent); background: #DED0BD; }
 .food-option:focus-visible { outline: 2px solid var(--club-accent); outline-offset: -2px; }
