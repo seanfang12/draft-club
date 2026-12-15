@@ -12,6 +12,11 @@ const foodPriceBoard = document.querySelector("#food-price-board");
 const foodLineupCount = document.querySelector("#food-lineup-count");
 const foodBudgetRemaining = document.querySelector("#food-budget-remaining");
 const foodSelectionMessage = document.querySelector("#food-selection-message");
+const finishFoodDraftButton = document.querySelector("#finish-food-draft");
+const foodResultsScreen = document.querySelector("#food-builder-results");
+const foodResultsLineup = document.querySelector("#food-results-lineup");
+const foodResultsSpent = document.querySelector("#food-results-spent");
+const foodResultsRemaining = document.querySelector("#food-results-remaining");
 const auctionScreen = document.querySelector("#auction-screen");
 const modeCategoryName = document.querySelector("#mode-category-name");
 const auctionModeButton = document.querySelector("#auction-mode");
@@ -912,6 +917,7 @@ function openModeSelection(category) {
   clubHomeScreen.hidden = true;
   modeSelectionScreen.hidden = false;
   foodBuilderScreen.hidden = true;
+  foodResultsScreen.hidden = true;
   homeScreen.hidden = true;
   roomsScreen.hidden = true;
   auctionScreen.hidden = true;
@@ -988,6 +994,28 @@ function buildFoodBoard() {
 function updateFoodBuilderSummary() {
   foodBudgetRemaining.textContent = `$${foodBudget}`;
   foodLineupCount.textContent = `${selectedFoods.length} / 5`;
+  finishFoodDraftButton.disabled = selectedFoods.length !== 5;
+}
+
+function showFoodResults() {
+  if (selectedFoods.length !== 5) return;
+
+  foodResultsLineup.replaceChildren();
+  selectedFoods.forEach((food) => {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    const price = document.createElement("strong");
+    name.textContent = food.name;
+    price.textContent = `$${food.price}`;
+    item.append(name, price);
+    foodResultsLineup.append(item);
+  });
+
+  foodResultsSpent.textContent = `$${20 - foodBudget}`;
+  foodResultsRemaining.textContent = `$${foodBudget}`;
+  foodBuilderScreen.hidden = true;
+  foodResultsScreen.hidden = false;
+  window.scrollTo(0, 0);
 }
 
 function selectFood(event) {
@@ -1047,6 +1075,20 @@ document.querySelector("#back-to-food-modes").addEventListener("click", () => {
   openModeSelection("Food");
 });
 
+finishFoodDraftButton.addEventListener("click", showFoodResults);
+
+document.querySelector("#try-food-again").addEventListener("click", () => {
+  foodResultsScreen.hidden = true;
+  foodBuilderScreen.hidden = false;
+  buildFoodBoard();
+  foodBoardBuilt = true;
+  window.scrollTo(0, 0);
+});
+
+document.querySelector("#results-to-food-modes").addEventListener("click", () => {
+  openModeSelection("Food");
+});
+
 document.querySelector("#new-draft").addEventListener("click", () => {
   startDraft(players.map((player) => player.name));
 });
@@ -1058,6 +1100,7 @@ function returnToClubHome() {
   auctionScreen.hidden = true;
   modeSelectionScreen.hidden = true;
   foodBuilderScreen.hidden = true;
+  foodResultsScreen.hidden = true;
   clubHomeScreen.hidden = false;
   homeScreen.hidden = true;
   roomsScreen.hidden = true;

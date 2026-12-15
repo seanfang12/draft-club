@@ -82,7 +82,21 @@
       </div>
       <p class="food-selection-message" id="food-selection-message" role="status" aria-live="polite"></p>
       <div class="food-price-board" id="food-price-board" aria-label="Foods by price tier"></div>
+      <button class="food-finish-button" id="finish-food-draft" type="button" disabled>Finish Draft</button>
       <button class="back-categories" id="back-to-food-modes" type="button">← Food modes</button>
+    </section>
+
+    <section class="food-results-screen" id="food-builder-results" aria-labelledby="food-results-title" hidden>
+      <div class="food-results-heading">
+        <p class="food-builder-eyebrow">FOOD BUILDER</p>
+        <h1 id="food-results-title">Your lineup.</h1>
+        <p class="food-results-summary">You spent <strong id="food-results-spent">$0</strong> and have <strong id="food-results-remaining">$20</strong> remaining.</p>
+      </div>
+      <ol class="food-results-lineup" id="food-results-lineup" aria-label="Your five selected foods"></ol>
+      <div class="food-results-actions">
+        <button class="food-finish-button" id="try-food-again" type="button">Try Again</button>
+        <button class="back-categories" id="results-to-food-modes" type="button">← Food modes</button>
+      </div>
     </section>
 
     <section class="hero" aria-labelledby="page-title" hidden>
