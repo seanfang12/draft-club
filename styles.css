@@ -938,10 +938,27 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
 .food-auction-name-fields input:focus { outline: 1px solid var(--club-accent); }
 .food-auction-screen .food-finish-button:disabled { background: #E6DCCE; }
 .food-auction-featured-food { margin-top: 30px; border: 1px solid var(--club-line); padding: clamp(28px, 5vw, 46px); background: #E6DCCE; font-family: var(--display); font-size: clamp(28px, 5vw, 48px); letter-spacing: -.035em; }
+.food-auction-bid-panel { max-width: 680px; border: 1px solid var(--club-line); padding: 20px clamp(18px, 3vw, 28px); background: #E6DCCE; }
+.food-auction-turn { margin: 0; color: var(--club-muted); font-size: 13px; }
+.food-auction-bid-amount { margin: 8px 0 0; color: var(--club-accent); font-family: var(--display); font-size: 56px; line-height: 1; }
+.food-auction-bid-status { margin: 7px 0 0; color: var(--club-muted); font-size: 12px; }
+.food-auction-bid-error { margin: 9px 0 0; color: #9e4937; font-size: 12px; }
+.food-auction-bid-controls { display: flex; max-width: 390px; min-height: 44px; align-items: stretch; margin-top: 16px; border: 1px solid var(--club-line); background: #FAF9F6; }
+.food-auction-bid-controls > span { display: flex; align-items: center; padding-left: 12px; color: var(--club-accent); }
+.food-auction-bid-controls input { width: 90px; min-width: 0; border: 0; padding: 8px; background: transparent; color: var(--club-ink); font: inherit; }
+.food-auction-bid-controls input:focus { outline: 1px solid var(--club-accent); outline-offset: -2px; }
+.food-auction-bid-controls button { flex: 1; border: 0; border-left: 1px solid var(--club-line); padding: 8px 12px; background: var(--club-accent); color: #fffdfa; font: inherit; cursor: pointer; }
+.food-auction-bid-controls button:disabled, .food-auction-pass:disabled { opacity: .45; cursor: not-allowed; }
+.food-auction-pass { margin-top: 10px; border: 1px solid var(--club-line); padding: 9px 12px; background: transparent; color: var(--club-ink); font: inherit; cursor: pointer; }
+.food-auction-pass:hover:not(:disabled) { border-color: var(--club-accent); color: var(--club-accent); }
+.food-auction-message { min-height: 18px; margin: 12px 0; color: var(--club-accent); font-size: 12px; }
 .food-auction-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .food-auction-players section { border-top: 1px solid var(--club-line); padding-top: 14px; }
 .food-auction-players h2 { margin: 0 0 7px; font-family: var(--display); font-size: 22px; }
 .food-auction-players p { margin: 0; color: var(--club-muted); font-size: 12px; }
+.food-auction-players ol { display: grid; gap: 5px; margin: 14px 0 0; padding: 0; list-style: none; }
+.food-auction-players li { border-top: 1px solid var(--club-line); padding: 7px 0 2px; color: var(--club-ink); font-size: 12px; line-height: 1.45; }
+.food-auction-screen button:focus-visible { outline: 2px solid var(--club-accent); outline-offset: 3px; }
 @media (max-width: 1160px) {
   .food-builder-screen { margin-right: 6%; margin-left: 6%; }
   .food-results-screen { margin-right: 8%; margin-left: 8%; }

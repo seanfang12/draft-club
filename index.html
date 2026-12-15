@@ -111,17 +111,39 @@
           <label for="food-player-one">PLAYER ONE<input id="food-player-one" type="text" maxlength="18" placeholder="Name" autocomplete="off"></label>
           <label for="food-player-two">PLAYER TWO<input id="food-player-two" type="text" maxlength="18" placeholder="Name" autocomplete="off"></label>
         </div>
-        <button class="food-finish-button" id="food-auction-start" type="button" disabled>Start Preview</button>
+        <button class="food-finish-button" id="food-auction-start" type="button" disabled>Start Auction</button>
       </div>
       <div id="food-auction-preview" hidden>
         <div class="food-auction-content">
-          <h1>First up.</h1>
-          <p class="food-auction-description"><span id="food-auction-progress">1 / 10</span> · Bidding begins in a later milestone.</p>
+          <h1 id="food-auction-round-title">First up.</h1>
+          <p class="food-auction-description"><span id="food-auction-progress">1 / 10</span> foods</p>
           <div class="food-auction-featured-food" id="food-auction-current-food"></div>
         </div>
+        <div class="food-auction-bid-panel">
+          <p class="food-auction-turn" id="food-auction-turn">Your turn</p>
+          <p class="food-auction-bid-amount">$<span id="food-auction-bid-amount">0</span></p>
+          <p class="food-auction-bid-status" id="food-auction-bid-status" aria-live="polite">No bids yet.</p>
+          <p class="food-auction-bid-error" id="food-auction-bid-error" role="status" hidden></p>
+          <div class="food-auction-bid-controls">
+            <label class="visually-hidden" for="food-auction-bid-input">Your bid in dollars</label>
+            <span aria-hidden="true">$</span>
+            <input id="food-auction-bid-input" type="number" min="1" step="1" inputmode="numeric" value="1">
+            <button id="food-auction-bid-button" type="button">Place Bid</button>
+          </div>
+          <button class="food-auction-pass" id="food-auction-pass" type="button">Skip This Food</button>
+        </div>
+        <p class="food-auction-message" id="food-auction-message" role="status" aria-live="polite"></p>
         <div class="food-auction-players">
-          <section><h2 id="food-auction-player-one">Player one</h2><p>$20 remaining · 0 / 5 foods</p></section>
-          <section><h2 id="food-auction-player-two">Player two</h2><p>$20 remaining · 0 / 5 foods</p></section>
+          <section class="food-auction-player" id="food-auction-board-one">
+            <h2 id="food-auction-player-one">Player one</h2>
+            <p id="food-auction-player-one-summary">$20 remaining · 0 / 5 foods</p>
+            <ol id="food-auction-player-one-lineup" aria-label="Player one's food lineup"></ol>
+          </section>
+          <section class="food-auction-player" id="food-auction-board-two">
+            <h2 id="food-auction-player-two">Player two</h2>
+            <p id="food-auction-player-two-summary">$20 remaining · 0 / 5 foods</p>
+            <ol id="food-auction-player-two-lineup" aria-label="Player two's food lineup"></ol>
+          </section>
         </div>
       </div>
       <button class="back-categories" id="food-auction-modes" type="button">← Food modes</button>
