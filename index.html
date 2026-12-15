@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="songs.js" defer></script>
+  <script src="food.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -62,10 +63,25 @@
         <button class="mode-card" id="builder-mode" type="button" disabled>
           <span class="mode-status" id="builder-mode-status">COMING SOON</span>
           <span class="mode-card-main"><strong>$20 Builder</strong><span class="mode-arrow" aria-hidden="true">—</span></span>
-          <span class="mode-description">Build a lineup with a $20 budget.</span>
+          <span class="mode-description" id="builder-mode-description">The $20 Builder is coming soon.</span>
         </button>
       </div>
       <button class="back-categories" id="back-to-categories" type="button">← All categories</button>
+    </section>
+
+    <section class="food-builder-screen" id="food-builder-screen" aria-labelledby="food-builder-title" hidden>
+      <div class="food-builder-heading">
+        <div>
+          <p class="food-builder-eyebrow">FOOD BUILDER</p>
+          <h1 id="food-builder-title">Build your lineup.</h1>
+        </div>
+        <div class="food-builder-summary">
+          <div><span>STARTING BUDGET</span><strong>$20</strong></div>
+          <div><span>LINEUP</span><strong id="food-lineup-count">0 / 5</strong></div>
+        </div>
+      </div>
+      <div class="food-price-board" id="food-price-board" aria-label="Foods by price tier"></div>
+      <button class="back-categories" id="back-to-food-modes" type="button">← Food modes</button>
     </section>
 
     <section class="hero" aria-labelledby="page-title" hidden>

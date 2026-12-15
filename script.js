@@ -7,6 +7,9 @@ const homeScreen = document.querySelector(".hero");
 const roomsScreen = document.querySelector(".rooms-section");
 const clubHomeScreen = document.querySelector("#club-home");
 const modeSelectionScreen = document.querySelector("#mode-selection");
+const foodBuilderScreen = document.querySelector("#food-builder-screen");
+const foodPriceBoard = document.querySelector("#food-price-board");
+const foodLineupCount = document.querySelector("#food-lineup-count");
 const auctionScreen = document.querySelector("#auction-screen");
 const modeCategoryName = document.querySelector("#mode-category-name");
 const auctionModeButton = document.querySelector("#auction-mode");
@@ -889,16 +892,21 @@ function openModeSelection(category) {
   modeCategoryName.textContent = category;
 
   const musicAuctionAvailable = category === "Music";
+  const foodBuilderAvailable = category === "Food";
   auctionModeButton.disabled = !musicAuctionAvailable;
   auctionModeStatus.textContent = musicAuctionAvailable ? "AVAILABLE NOW" : "COMING SOON";
   auctionModeDescription.textContent = musicAuctionAvailable
     ? "Choose a genre, then bid on songs."
     : `${category} drafts are coming soon.`;
-  builderModeButton.disabled = true;
-  builderModeStatus.textContent = "COMING SOON";
+  builderModeButton.disabled = !foodBuilderAvailable;
+  builderModeStatus.textContent = foodBuilderAvailable ? "BOARD PREVIEW" : "COMING SOON";
+  document.querySelector("#builder-mode-description").textContent = foodBuilderAvailable
+    ? "View 25 foods across five price tiers."
+    : "The $20 Builder is coming soon.";
 
   clubHomeScreen.hidden = true;
   modeSelectionScreen.hidden = false;
+  foodBuilderScreen.hidden = true;
   homeScreen.hidden = true;
   roomsScreen.hidden = true;
   auctionScreen.hidden = true;
@@ -927,6 +935,53 @@ auctionModeButton.addEventListener("click", () => {
   window.scrollTo(0, 0);
 });
 
+function pickFiveFoods(price) {
+  const foodsInTier = foods.filter((food) => food.price === price);
+
+  for (let i = foodsInTier.length - 1; i > 0; i--) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+    [foodsInTier[i], foodsInTier[randomIndex]] = [foodsInTier[randomIndex], foodsInTier[i]];
+  }
+
+  return foodsInTier.slice(0, 5);
+}
+
+function buildFoodBoard() {
+  foodPriceBoard.replaceChildren();
+  foodLineupCount.textContent = "0 / 5";
+
+  [5, 4, 3, 2, 1].forEach((price) => {
+    const tier = document.createElement("section");
+    tier.className = "food-price-tier";
+
+    const heading = document.createElement("h2");
+    heading.textContent = `$${price}`;
+
+    const foodsList = document.createElement("ul");
+    pickFiveFoods(price).forEach((food) => {
+      const foodItem = document.createElement("li");
+      foodItem.textContent = food.name;
+      foodsList.append(foodItem);
+    });
+
+    tier.append(heading, foodsList);
+    foodPriceBoard.append(tier);
+  });
+}
+
+builderModeButton.addEventListener("click", () => {
+  if (selectedCategory !== "Food" || builderModeButton.disabled) return;
+
+  modeSelectionScreen.hidden = true;
+  foodBuilderScreen.hidden = false;
+  buildFoodBoard();
+  window.scrollTo(0, 0);
+});
+
+document.querySelector("#back-to-food-modes").addEventListener("click", () => {
+  openModeSelection("Food");
+});
+
 document.querySelector("#new-draft").addEventListener("click", () => {
   startDraft(players.map((player) => player.name));
 });
@@ -937,6 +992,7 @@ function returnToClubHome() {
   saveDraft();
   auctionScreen.hidden = true;
   modeSelectionScreen.hidden = true;
+  foodBuilderScreen.hidden = true;
   clubHomeScreen.hidden = false;
   homeScreen.hidden = true;
   roomsScreen.hidden = true;

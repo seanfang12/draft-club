@@ -876,3 +876,39 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
   .mode-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 30px; }
   .mode-card { min-height: 155px; padding: 17px 18px; }
 }
+
+/* Food Builder display board */
+.food-builder-screen {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(48px, 6vw, 72px) 0 56px;
+  color: var(--club-ink);
+}
+.food-builder-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.food-builder-eyebrow { margin: 0 0 14px; color: var(--club-accent); font-family: var(--mono); font-size: 9px; letter-spacing: .14em; }
+.food-builder-heading h1 { color: var(--club-ink); font-family: var(--display); font-size: clamp(42px, 5vw, 64px); font-weight: 700; letter-spacing: -.055em; line-height: 1; }
+.food-builder-summary { display: flex; gap: clamp(20px, 4vw, 48px); }
+.food-builder-summary div { display: flex; flex-direction: column; gap: 7px; }
+.food-builder-summary span { color: var(--club-muted); font-family: var(--mono); font-size: 8px; letter-spacing: .1em; }
+.food-builder-summary strong { color: var(--club-ink); font-family: var(--display); font-size: 25px; font-weight: 700; }
+.food-price-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.food-price-tier { min-width: 0; border: 1px solid var(--club-line); padding: 15px 14px 8px; background: #E6DCCE; }
+.food-price-tier h2 { margin: 0 0 12px; color: var(--club-accent); font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -.04em; }
+.food-price-tier ul { margin: 0; padding: 0; list-style: none; }
+.food-price-tier li { min-height: 45px; border-top: 1px solid var(--club-line); padding: 9px 0; color: var(--club-ink); font-size: 12px; line-height: 1.4; }
+@media (max-width: 1160px) {
+  .food-builder-screen { margin-right: 6%; margin-left: 6%; }
+}
+@media (max-width: 900px) {
+  .food-price-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .food-builder-screen { padding-top: 44px; }
+  .food-builder-heading { align-items: flex-start; flex-direction: column; gap: 22px; margin-bottom: 24px; }
+  .food-builder-summary { gap: 32px; }
+  .food-price-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+}
+@media (max-width: 420px) {
+  .food-price-board { grid-template-columns: 1fr; }
+  .food-price-tier li { min-height: 0; }
+}
