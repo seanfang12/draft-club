@@ -99,6 +99,34 @@
       </div>
     </section>
 
+    <section class="food-auction-screen" id="food-auction-screen" aria-labelledby="food-auction-title" hidden>
+      <div class="food-auction-topline">
+        <p class="food-builder-eyebrow">FOOD AUCTION</p>
+        <button class="back-categories" id="food-auction-home" type="button">← Homepage</button>
+      </div>
+      <div class="food-auction-content" id="food-auction-setup">
+        <h1 id="food-auction-title">Set your table.</h1>
+        <p class="food-auction-description">Two players. $20 each. Five food slots.</p>
+        <div class="food-auction-name-fields">
+          <label for="food-player-one">PLAYER ONE<input id="food-player-one" type="text" maxlength="18" placeholder="Name" autocomplete="off"></label>
+          <label for="food-player-two">PLAYER TWO<input id="food-player-two" type="text" maxlength="18" placeholder="Name" autocomplete="off"></label>
+        </div>
+        <button class="food-finish-button" id="food-auction-start" type="button" disabled>Start Preview</button>
+      </div>
+      <div id="food-auction-preview" hidden>
+        <div class="food-auction-content">
+          <h1>First up.</h1>
+          <p class="food-auction-description"><span id="food-auction-progress">1 / 10</span> · Bidding begins in a later milestone.</p>
+          <div class="food-auction-featured-food" id="food-auction-current-food"></div>
+        </div>
+        <div class="food-auction-players">
+          <section><h2 id="food-auction-player-one">Player one</h2><p>$20 remaining · 0 / 5 foods</p></section>
+          <section><h2 id="food-auction-player-two">Player two</h2><p>$20 remaining · 0 / 5 foods</p></section>
+        </div>
+      </div>
+      <button class="back-categories" id="food-auction-modes" type="button">← Food modes</button>
+    </section>
+
     <section class="hero" aria-labelledby="page-title" hidden>
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-line"></span> MUSIC AUCTION</p>

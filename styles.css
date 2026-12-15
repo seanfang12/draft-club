@@ -925,9 +925,27 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
 .food-results-lineup li strong { color: var(--club-muted); font-family: var(--mono); font-size: 12px; font-weight: 400; }
 .food-results-actions { display: flex; align-items: center; gap: 24px; }
 .food-results-actions .back-categories { margin-top: 26px; }
+.food-auction-screen { max-width: 920px; margin: 0 auto; padding: clamp(44px, 6vw, 72px) 0 60px; color: var(--club-ink); }
+.food-auction-topline { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--club-line); }
+.food-auction-topline .food-builder-eyebrow { margin: 0 0 12px; }
+.food-auction-topline .back-categories { margin: 0 0 6px; }
+.food-auction-content { max-width: 680px; padding: clamp(34px, 6vw, 64px) 0 28px; }
+.food-auction-content h1 { margin: 0 0 12px; font-family: var(--display); font-size: clamp(42px, 6vw, 66px); letter-spacing: -.055em; line-height: 1; }
+.food-auction-description { margin: 0; color: var(--club-muted); font-size: 15px; line-height: 1.6; }
+.food-auction-name-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 34px; }
+.food-auction-name-fields label { display: flex; flex-direction: column; gap: 9px; color: var(--club-muted); font-family: var(--mono); font-size: 9px; letter-spacing: .1em; }
+.food-auction-name-fields input { width: 100%; border: 1px solid var(--club-line); border-radius: 0; padding: 13px 12px; background: #E6DCCE; color: var(--club-ink); font-family: var(--body); font-size: 15px; letter-spacing: 0; }
+.food-auction-name-fields input:focus { outline: 1px solid var(--club-accent); }
+.food-auction-screen .food-finish-button:disabled { background: #E6DCCE; }
+.food-auction-featured-food { margin-top: 30px; border: 1px solid var(--club-line); padding: clamp(28px, 5vw, 46px); background: #E6DCCE; font-family: var(--display); font-size: clamp(28px, 5vw, 48px); letter-spacing: -.035em; }
+.food-auction-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.food-auction-players section { border-top: 1px solid var(--club-line); padding-top: 14px; }
+.food-auction-players h2 { margin: 0 0 7px; font-family: var(--display); font-size: 22px; }
+.food-auction-players p { margin: 0; color: var(--club-muted); font-size: 12px; }
 @media (max-width: 1160px) {
   .food-builder-screen { margin-right: 6%; margin-left: 6%; }
   .food-results-screen { margin-right: 8%; margin-left: 8%; }
+  .food-auction-screen { margin-right: 8%; margin-left: 8%; }
 }
 @media (max-width: 900px) {
   .food-price-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -937,6 +955,8 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
   .food-builder-heading { align-items: flex-start; flex-direction: column; gap: 22px; margin-bottom: 24px; }
   .food-builder-summary { gap: 32px; }
   .food-results-screen { padding-top: 44px; }
+  .food-auction-screen { padding-top: 38px; }
+  .food-auction-name-fields, .food-auction-players { grid-template-columns: 1fr; }
   .food-price-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 }
 @media (max-width: 420px) {

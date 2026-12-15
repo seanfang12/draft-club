@@ -17,6 +17,12 @@ const foodResultsScreen = document.querySelector("#food-builder-results");
 const foodResultsLineup = document.querySelector("#food-results-lineup");
 const foodResultsSpent = document.querySelector("#food-results-spent");
 const foodResultsRemaining = document.querySelector("#food-results-remaining");
+const foodAuctionScreen = document.querySelector("#food-auction-screen");
+const foodAuctionSetup = document.querySelector("#food-auction-setup");
+const foodAuctionPreview = document.querySelector("#food-auction-preview");
+const foodAuctionPlayerOneInput = document.querySelector("#food-player-one");
+const foodAuctionPlayerTwoInput = document.querySelector("#food-player-two");
+const foodAuctionStartButton = document.querySelector("#food-auction-start");
 const auctionScreen = document.querySelector("#auction-screen");
 const modeCategoryName = document.querySelector("#mode-category-name");
 const auctionModeButton = document.querySelector("#auction-mode");
@@ -54,6 +60,7 @@ let selectedCategory = "";
 let selectedFoods = [];
 let foodBudget = 20;
 let foodBoardBuilt = false;
+let foodAuctionFoods = [];
 let players = [];
 let draftSongs = [];
 let previousGameSongKeys = [];
@@ -902,12 +909,13 @@ function openModeSelection(category) {
   modeCategoryName.textContent = category;
 
   const musicAuctionAvailable = category === "Music";
+  const foodAuctionAvailable = category === "Food";
   const foodBuilderAvailable = category === "Food";
-  auctionModeButton.disabled = !musicAuctionAvailable;
-  auctionModeStatus.textContent = musicAuctionAvailable ? "AVAILABLE NOW" : "COMING SOON";
+  auctionModeButton.disabled = !musicAuctionAvailable && !foodAuctionAvailable;
+  auctionModeStatus.textContent = musicAuctionAvailable || foodAuctionAvailable ? "AVAILABLE NOW" : "COMING SOON";
   auctionModeDescription.textContent = musicAuctionAvailable
     ? "Choose a genre, then bid on songs."
-    : `${category} drafts are coming soon.`;
+    : foodAuctionAvailable ? "Set up a two-player food auction." : `${category} drafts are coming soon.`;
   builderModeButton.disabled = !foodBuilderAvailable;
   builderModeStatus.textContent = foodBuilderAvailable ? "BOARD PREVIEW" : "COMING SOON";
   document.querySelector("#builder-mode-description").textContent = foodBuilderAvailable
@@ -918,6 +926,7 @@ function openModeSelection(category) {
   modeSelectionScreen.hidden = false;
   foodBuilderScreen.hidden = true;
   foodResultsScreen.hidden = true;
+  foodAuctionScreen.hidden = true;
   homeScreen.hidden = true;
   roomsScreen.hidden = true;
   auctionScreen.hidden = true;
@@ -935,7 +944,18 @@ document.querySelector("#back-to-categories").addEventListener("click", () => {
 });
 
 auctionModeButton.addEventListener("click", () => {
-  if (selectedCategory !== "Music" || auctionModeButton.disabled) return;
+  if (auctionModeButton.disabled) return;
+
+  if (selectedCategory === "Food") {
+    modeSelectionScreen.hidden = true;
+    foodAuctionScreen.hidden = false;
+    foodAuctionSetup.hidden = false;
+    foodAuctionPreview.hidden = true;
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  if (selectedCategory !== "Music") return;
 
   modeSelectionScreen.hidden = true;
   clubHomeScreen.hidden = true;
@@ -945,6 +965,46 @@ auctionModeButton.addEventListener("click", () => {
   updateStartButton();
   window.scrollTo(0, 0);
 });
+
+function updateFoodAuctionStartButton() {
+  foodAuctionStartButton.disabled = !foodAuctionPlayerOneInput.value.trim()
+    || !foodAuctionPlayerTwoInput.value.trim();
+}
+
+foodAuctionPlayerOneInput.addEventListener("input", updateFoodAuctionStartButton);
+foodAuctionPlayerTwoInput.addEventListener("input", updateFoodAuctionStartButton);
+
+function chooseFoodAuctionFoods() {
+  const shuffledFoods = foods.slice();
+
+  for (let i = shuffledFoods.length - 1; i > 0; i--) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+    [shuffledFoods[i], shuffledFoods[randomIndex]] = [shuffledFoods[randomIndex], shuffledFoods[i]];
+  }
+
+  const uniqueFoods = [];
+  shuffledFoods.forEach((food) => {
+    if (!uniqueFoods.some((chosenFood) => chosenFood.name === food.name) && uniqueFoods.length < 10) {
+      uniqueFoods.push(food);
+    }
+  });
+  return uniqueFoods;
+}
+
+foodAuctionStartButton.addEventListener("click", () => {
+  if (foodAuctionStartButton.disabled) return;
+
+  foodAuctionFoods = chooseFoodAuctionFoods();
+  document.querySelector("#food-auction-player-one").textContent = foodAuctionPlayerOneInput.value.trim();
+  document.querySelector("#food-auction-player-two").textContent = foodAuctionPlayerTwoInput.value.trim();
+  document.querySelector("#food-auction-current-food").textContent = foodAuctionFoods[0].name;
+  foodAuctionSetup.hidden = true;
+  foodAuctionPreview.hidden = false;
+  window.scrollTo(0, 0);
+});
+
+document.querySelector("#food-auction-modes").addEventListener("click", () => openModeSelection("Food"));
+document.querySelector("#food-auction-home").addEventListener("click", returnToClubHome);
 
 function pickFiveFoods(price) {
   const foodsInTier = foods.filter((food) => food.price === price);
@@ -1079,6 +1139,7 @@ finishFoodDraftButton.addEventListener("click", showFoodResults);
 
 document.querySelector("#try-food-again").addEventListener("click", () => {
   foodResultsScreen.hidden = true;
+  foodAuctionScreen.hidden = true;
   foodBuilderScreen.hidden = false;
   buildFoodBoard();
   foodBoardBuilt = true;
@@ -1101,6 +1162,7 @@ function returnToClubHome() {
   modeSelectionScreen.hidden = true;
   foodBuilderScreen.hidden = true;
   foodResultsScreen.hidden = true;
+  foodAuctionScreen.hidden = true;
   clubHomeScreen.hidden = false;
   homeScreen.hidden = true;
   roomsScreen.hidden = true;
