@@ -23,6 +23,8 @@ const foodAuctionPreview = document.querySelector("#food-auction-preview");
 const foodAuctionPlayerOneInput = document.querySelector("#food-player-one");
 const foodAuctionPlayerTwoInput = document.querySelector("#food-player-two");
 const foodAuctionStartButton = document.querySelector("#food-auction-start");
+const foodAuctionResults = document.querySelector("#food-auction-results");
+const foodAuctionResultPlayers = document.querySelector("#food-auction-result-players");
 const foodAuctionBidInput = document.querySelector("#food-auction-bid-input");
 const foodAuctionBidButton = document.querySelector("#food-auction-bid-button");
 const foodAuctionPassButton = document.querySelector("#food-auction-pass");
@@ -965,6 +967,7 @@ auctionModeButton.addEventListener("click", () => {
     foodAuctionScreen.hidden = false;
     foodAuctionSetup.hidden = false;
     foodAuctionPreview.hidden = true;
+    foodAuctionResults.hidden = true;
     window.scrollTo(0, 0);
     return;
   }
@@ -1005,9 +1008,8 @@ function chooseFoodAuctionFoods() {
   return uniqueFoods;
 }
 
-foodAuctionStartButton.addEventListener("click", () => {
-  if (foodAuctionStartButton.disabled) return;
-
+function startFoodAuctionRound() {
+  if (!foodAuctionPlayerOneInput.value.trim() || !foodAuctionPlayerTwoInput.value.trim()) return;
   foodAuctionFoods = chooseFoodAuctionFoods();
   foodAuctionPlayers = [
     { name: foodAuctionPlayerOneInput.value.trim(), budget: 20, foods: [] },
@@ -1017,11 +1019,18 @@ foodAuctionStartButton.addEventListener("click", () => {
   foodAuctionOpeningPlayerIndex = 0;
   foodAuctionComplete = false;
   foodAuctionMessage.textContent = "";
+  foodAuctionBidError.hidden = true;
   renderFoodAuctionPlayers();
   foodAuctionSetup.hidden = true;
   foodAuctionPreview.hidden = false;
+  foodAuctionResults.hidden = true;
   beginFoodAuctionFood();
   window.scrollTo(0, 0);
+}
+
+foodAuctionStartButton.addEventListener("click", () => {
+  if (foodAuctionStartButton.disabled) return;
+  startFoodAuctionRound();
 });
 
 function getFoodAuctionMinimumBid() {
@@ -1088,7 +1097,7 @@ function beginFoodAuctionFood() {
     foodAuctionComplete = true;
     document.querySelector("#food-auction-progress").textContent = "10 / 10";
     foodAuctionMessage.textContent = "All ten foods have been auctioned.";
-    updateFoodAuctionTurn();
+    showFoodAuctionResults();
     return;
   }
 
@@ -1109,6 +1118,45 @@ function beginFoodAuctionFood() {
   } else {
     updateFoodAuctionTurn();
   }
+}
+
+function showFoodAuctionResults() {
+  foodAuctionComplete = true;
+  foodAuctionBidButton.disabled = true;
+  foodAuctionPassButton.disabled = true;
+  foodAuctionBidInput.disabled = true;
+  foodAuctionPreview.hidden = true;
+  foodAuctionResults.hidden = false;
+  foodAuctionResultPlayers.replaceChildren();
+
+  foodAuctionPlayers.forEach((player, playerIndex) => {
+    const panel = document.createElement("section");
+    panel.className = "food-auction-result-player";
+    const heading = document.createElement("h2");
+    heading.textContent = player.name;
+    const totals = document.createElement("p");
+    totals.className = "food-auction-result-totals";
+    totals.textContent = `${player.foods.length} / 5 foods · Spent $${20 - player.budget} · $${player.budget} remaining`;
+    const lineup = document.createElement("ol");
+    lineup.setAttribute("aria-label", `${player.name}'s selected foods`);
+
+    player.foods.forEach((food, foodIndex) => {
+      const item = document.createElement("li");
+      const number = document.createElement("span");
+      const name = document.createElement("strong");
+      const paid = document.createElement("span");
+      number.textContent = String(foodIndex + 1).padStart(2, "0");
+      name.textContent = food.name;
+      paid.textContent = `$${food.paid}`;
+      item.append(number, name, paid);
+      lineup.append(item);
+    });
+
+    panel.append(heading, totals, lineup);
+    foodAuctionResultPlayers.append(panel);
+  });
+
+  window.scrollTo(0, 0);
 }
 
 function awardFoodAuctionItem(winnerIndex, amount, message) {
@@ -1188,6 +1236,7 @@ foodAuctionPassButton.addEventListener("click", passOnFoodAuctionItem);
 
 document.querySelector("#food-auction-modes").addEventListener("click", () => openModeSelection("Food"));
 document.querySelector("#food-auction-home").addEventListener("click", returnToClubHome);
+document.querySelector("#food-auction-play-again").addEventListener("click", startFoodAuctionRound);
 
 function pickFiveFoods(price) {
   const foodsInTier = foods.filter((food) => food.price === price);

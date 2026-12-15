@@ -959,6 +959,18 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
 .food-auction-players ol { display: grid; gap: 5px; margin: 14px 0 0; padding: 0; list-style: none; }
 .food-auction-players li { border-top: 1px solid var(--club-line); padding: 7px 0 2px; color: var(--club-ink); font-size: 12px; line-height: 1.45; }
 .food-auction-screen button:focus-visible { outline: 2px solid var(--club-accent); outline-offset: 3px; }
+.food-auction-results { padding: clamp(36px, 6vw, 64px) 0 8px; }
+.food-auction-results > h1 { margin: 0 0 30px; font-family: var(--display); font-size: clamp(40px, 5.5vw, 62px); letter-spacing: -.055em; line-height: 1; }
+.food-auction-result-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.food-auction-result-player { min-width: 0; border: 1px solid var(--club-line); padding: 20px; background: #E6DCCE; }
+.food-auction-result-player h2 { margin: 0; overflow-wrap: anywhere; font-family: var(--display); font-size: clamp(22px, 3vw, 30px); letter-spacing: -.035em; }
+.food-auction-result-totals { margin: 8px 0 18px; color: var(--club-muted); font-size: 12px; }
+.food-auction-result-player ol { margin: 0; padding: 0; list-style: none; }
+.food-auction-result-player li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: baseline; gap: 8px; border-top: 1px solid var(--club-line); padding: 11px 0; }
+.food-auction-result-player li > span:first-child { color: var(--club-accent); font-family: var(--mono); font-size: 9px; }
+.food-auction-result-player li strong { overflow-wrap: anywhere; font-size: 12px; font-weight: 500; line-height: 1.4; }
+.food-auction-result-player li > span:last-child { color: var(--club-muted); font-family: var(--mono); font-size: 10px; }
+.food-auction-result-actions { margin-top: 24px; }
 @media (max-width: 1160px) {
   .food-builder-screen { margin-right: 6%; margin-left: 6%; }
   .food-results-screen { margin-right: 8%; margin-left: 8%; }
@@ -973,7 +985,7 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
   .food-builder-summary { gap: 32px; }
   .food-results-screen { padding-top: 44px; }
   .food-auction-screen { padding-top: 38px; }
-  .food-auction-name-fields, .food-auction-players { grid-template-columns: 1fr; }
+  .food-auction-name-fields, .food-auction-players, .food-auction-result-players { grid-template-columns: 1fr; }
   .food-price-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
 }
 @media (max-width: 420px) {
