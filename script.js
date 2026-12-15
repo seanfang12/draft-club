@@ -10,6 +10,8 @@ const modeSelectionScreen = document.querySelector("#mode-selection");
 const foodBuilderScreen = document.querySelector("#food-builder-screen");
 const foodPriceBoard = document.querySelector("#food-price-board");
 const foodLineupCount = document.querySelector("#food-lineup-count");
+const foodBudgetRemaining = document.querySelector("#food-budget-remaining");
+const foodSelectionMessage = document.querySelector("#food-selection-message");
 const auctionScreen = document.querySelector("#auction-screen");
 const modeCategoryName = document.querySelector("#mode-category-name");
 const auctionModeButton = document.querySelector("#auction-mode");
@@ -44,6 +46,9 @@ const copyStatus = document.querySelector("#copy-status");
 const savedGameKey = "auxDraftSavedGame";
 let selectedRoom = "";
 let selectedCategory = "";
+let selectedFoods = [];
+let foodBudget = 20;
+let foodBoardBuilt = false;
 let players = [];
 let draftSongs = [];
 let previousGameSongKeys = [];
@@ -948,7 +953,10 @@ function pickFiveFoods(price) {
 
 function buildFoodBoard() {
   foodPriceBoard.replaceChildren();
-  foodLineupCount.textContent = "0 / 5";
+  selectedFoods = [];
+  foodBudget = 20;
+  foodSelectionMessage.textContent = "";
+  updateFoodBuilderSummary();
 
   [5, 4, 3, 2, 1].forEach((price) => {
     const tier = document.createElement("section");
@@ -960,7 +968,15 @@ function buildFoodBoard() {
     const foodsList = document.createElement("ul");
     pickFiveFoods(price).forEach((food) => {
       const foodItem = document.createElement("li");
-      foodItem.textContent = food.name;
+      const foodButton = document.createElement("button");
+      foodButton.type = "button";
+      foodButton.className = "food-option";
+      foodButton.textContent = food.name;
+      foodButton.dataset.name = food.name;
+      foodButton.dataset.price = String(food.price);
+      foodButton.setAttribute("aria-pressed", "false");
+      foodButton.addEventListener("click", selectFood);
+      foodItem.append(foodButton);
       foodsList.append(foodItem);
     });
 
@@ -969,12 +985,61 @@ function buildFoodBoard() {
   });
 }
 
+function updateFoodBuilderSummary() {
+  foodBudgetRemaining.textContent = `$${foodBudget}`;
+  foodLineupCount.textContent = `${selectedFoods.length} / 5`;
+}
+
+function selectFood(event) {
+  const foodButton = event.currentTarget;
+  const foodName = foodButton.dataset.name;
+  const foodPrice = Number(foodButton.dataset.price);
+  let selectedIndex = -1;
+
+  for (let i = 0; i < selectedFoods.length; i++) {
+    if (selectedFoods[i].name === foodName && selectedFoods[i].price === foodPrice) {
+      selectedIndex = i;
+      break;
+    }
+  }
+
+  if (selectedIndex !== -1) {
+    selectedFoods.splice(selectedIndex, 1);
+    foodBudget += foodPrice;
+    foodButton.classList.remove("is-selected");
+    foodButton.setAttribute("aria-pressed", "false");
+    foodSelectionMessage.textContent = "";
+    updateFoodBuilderSummary();
+    return;
+  }
+
+  if (selectedFoods.length >= 5) {
+    foodSelectionMessage.textContent = "Your lineup is full. Remove a food to choose another.";
+    return;
+  }
+
+  if (foodPrice > foodBudget) {
+    foodSelectionMessage.textContent = "That food would put you over your $20 budget.";
+    return;
+  }
+
+  selectedFoods.push({ name: foodName, price: foodPrice });
+  foodBudget -= foodPrice;
+  foodButton.classList.add("is-selected");
+  foodButton.setAttribute("aria-pressed", "true");
+  foodSelectionMessage.textContent = "";
+  updateFoodBuilderSummary();
+}
+
 builderModeButton.addEventListener("click", () => {
   if (selectedCategory !== "Food" || builderModeButton.disabled) return;
 
   modeSelectionScreen.hidden = true;
   foodBuilderScreen.hidden = false;
-  buildFoodBoard();
+  if (!foodBoardBuilt) {
+    buildFoodBoard();
+    foodBoardBuilt = true;
+  }
   window.scrollTo(0, 0);
 });
 

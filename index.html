@@ -76,10 +76,11 @@
           <h1 id="food-builder-title">Build your lineup.</h1>
         </div>
         <div class="food-builder-summary">
-          <div><span>STARTING BUDGET</span><strong>$20</strong></div>
+          <div><span>REMAINING BUDGET</span><strong id="food-budget-remaining">$20</strong></div>
           <div><span>LINEUP</span><strong id="food-lineup-count">0 / 5</strong></div>
         </div>
       </div>
+      <p class="food-selection-message" id="food-selection-message" role="status" aria-live="polite"></p>
       <div class="food-price-board" id="food-price-board" aria-label="Foods by price tier"></div>
       <button class="back-categories" id="back-to-food-modes" type="button">← Food modes</button>
     </section>
