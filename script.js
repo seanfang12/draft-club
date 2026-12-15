@@ -51,7 +51,10 @@ let roundIsResolving = false;
 let artworkReady = false;
 
 function updateStartButton() {
-  startButton.disabled = !selectedRoom || !playerOneInput.value.trim() || !playerTwoInput.value.trim();
+  startButton.disabled = Boolean(savedDraftToResume)
+    || !selectedRoom
+    || !playerOneInput.value.trim()
+    || !playerTwoInput.value.trim();
 }
 
 roomCards.forEach((card) => {
@@ -571,6 +574,11 @@ retryButton.addEventListener("click", () => {
 });
 
 document.querySelector("#start-draft").addEventListener("click", () => {
+  if (savedDraftToResume) {
+    roomStatus.textContent = "Resume the saved draft or choose Start Fresh first";
+    return;
+  }
+
   if (startButton.disabled || !selectedRoom) return;
   startDraft([playerOneInput.value.trim(), playerTwoInput.value.trim()]);
 });
@@ -879,7 +887,7 @@ document.querySelector("#new-draft").addEventListener("click", () => {
   startDraft(players.map((player) => player.name));
 });
 
-document.querySelector("#return-home").addEventListener("click", () => {
+function returnToClubHome() {
   requestNumber += 1;
   if (advanceTimer) clearTimeout(advanceTimer);
   saveDraft();
@@ -890,6 +898,17 @@ document.querySelector("#return-home").addEventListener("click", () => {
   updateStartButton();
   showSavedDraftPrompt();
   window.scrollTo(0, 0);
+}
+
+document.querySelector("#return-home").addEventListener("click", returnToClubHome);
+
+document.querySelectorAll(".wordmark").forEach((wordmark) => {
+  wordmark.addEventListener("click", (event) => {
+    if (clubHomeScreen.hidden) {
+      event.preventDefault();
+      returnToClubHome();
+    }
+  });
 });
 
 showSavedDraftPrompt();

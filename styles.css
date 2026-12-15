@@ -203,20 +203,20 @@ h2 em { color: var(--orange); font-weight: 700; }
 }
 body { background: var(--club-paper); color: var(--club-ink); }
 .site-header, .site-footer { padding-right: max(6%, calc((100% - 1120px) / 2)); padding-left: max(6%, calc((100% - 1120px) / 2)); }
-.site-header { height: 72px; border-color: var(--club-line); }
+.site-header { height: 70px; border-color: var(--club-line); }
 .wordmark { color: var(--club-ink); font-size: 12px; letter-spacing: .14em; }
 .wordmark-mark { width: 25px; height: 25px; background: var(--club-ink); color: var(--club-paper); font-family: var(--body); font-size: 12px; }
 .header-note, .issue-label { color: var(--club-muted); }
-.club-home { max-width: 1280px; margin: auto; padding: clamp(56px, 8vw, 104px) 8% 52px; }
-.club-intro { margin-bottom: clamp(36px, 5vw, 60px); }
+.club-home { max-width: 1120px; margin: auto; padding: clamp(62px, 7.2vw, 92px) 0 36px; }
+.club-intro { margin-bottom: clamp(36px, 4.6vw, 54px); }
 .club-eyebrow, .category-topline, .club-howto > span { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; }
 .club-eyebrow { margin: 0 0 22px; color: var(--club-accent); }
 .club-eyebrow span { color: var(--club-muted); margin-left: 8px; }
-.club-intro h1 { margin: 0; color: var(--club-ink); font-family: var(--display); font-size: clamp(54px, 8.2vw, 108px); font-weight: 700; letter-spacing: -.065em; line-height: .94; }
+.club-intro h1 { margin: 0; color: var(--club-ink); font-family: var(--display); font-size: clamp(58px, 7.2vw, 96px); font-weight: 700; letter-spacing: -.065em; line-height: .97; }
 .club-intro h1 em { color: var(--club-accent); font-weight: 700; }
 .club-subtitle { margin: 20px 0 0; color: var(--club-muted); font-size: clamp(15px, 1.8vw, 19px); }
-.category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.category-card { position: relative; display: flex; min-height: 250px; flex-direction: column; justify-content: space-between; border: 1px solid var(--club-line); padding: 18px 20px 17px; background: transparent; color: var(--club-ink); text-align: left; }
+.category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.category-card { position: relative; display: flex; min-height: 238px; flex-direction: column; justify-content: space-between; border: 1px solid var(--club-line); padding: 18px 21px 17px; background: transparent; color: var(--club-ink); text-align: left; }
 button.category-card { width: 100%; cursor: pointer; transition: border-color .18s, transform .18s, background-color .18s; }
 button.category-card:hover { transform: translateY(-3px); border-color: #aaa8a0; background: #fff; }
 .category-card:focus-visible { outline: 2px solid var(--club-accent); outline-offset: 3px; }
@@ -239,10 +239,10 @@ button.category-card:hover { transform: translateY(-3px); border-color: #aaa8a0;
 .category-bottom small { display: block; margin-top: 4px; color: var(--club-muted); font-size: 11px; }
 .category-arrow { color: var(--club-accent); font-size: 19px; }
 .category-coming .category-arrow { color: #aaa8a0; font-size: 15px; }
-.club-howto { display: flex; align-items: baseline; gap: 24px; max-width: 620px; margin-top: 30px; border-top: 1px solid var(--club-line); padding-top: 15px; }
+.club-howto { display: flex; align-items: baseline; gap: 24px; max-width: 620px; margin-top: 27px; border-top: 1px solid var(--club-line); padding-top: 14px; }
 .club-howto > span { flex: 0 0 auto; color: var(--club-accent); font-size: 8px; }
 .club-howto p { margin: 0; color: var(--club-muted); font-size: 12px; line-height: 1.6; }
-.site-footer { min-height: 72px; border-color: var(--club-line); }
+.site-footer { min-height: 62px; border-color: var(--club-line); }
 .site-footer > span, .back-top { color: var(--club-muted); }
 .hero { background: var(--ink); color: var(--cream); }
 .hero h1 { color: var(--cream); }
@@ -250,16 +250,19 @@ button.category-card:hover { transform: translateY(-3px); border-color: #aaa8a0;
 .auction-screen { background: #e8deca; }
 
 @media (max-width: 650px) {
-  .club-home { padding: 58px 6% 38px; }
-  .club-intro { margin-bottom: 34px; }
+  .site-header, .site-footer { padding-right: 6%; padding-left: 6%; }
+  .site-header { height: 66px; }
+  .club-home { padding: 54px 6% 32px; }
+  .club-intro { margin-bottom: 32px; }
+  .club-intro h1 { font-size: clamp(48px, 12.5vw, 66px); line-height: .99; }
   .category-grid { grid-template-columns: 1fr; gap: 10px; }
-  .category-card { min-height: 165px; padding: 14px 16px; }
+  .category-card { min-height: 160px; padding: 14px 17px; }
   .category-art { left: 70%; width: 78px; height: 78px; }
   .music-art { background: repeating-radial-gradient(circle, #363633 0 1px, #4b4a45 2px 3px, #363633 4px 6px); }
   .food-art { box-shadow: inset 0 0 0 5px var(--club-paper), inset 0 0 0 6px #d2d0c8, inset 0 0 0 11px #f4f1e9, inset 0 0 0 12px #d2d0c8; }
   .gym-art::before, .gym-art::after { top: 33px; }
   .gym-art i { top: 38px; left: 9px; width: 60px; }
-  .club-howto { gap: 13px; }
+  .club-howto { gap: 13px; margin-top: 23px; }
 }
 
 /* Auction screen: a brighter, more compact game layout. */
@@ -532,4 +535,127 @@ button.category-card:hover { transform: translateY(-3px); border-color: #aaa8a0;
   .results-actions { align-items: flex-start; flex-direction: column; gap: 0; }
   .copy-results-button { margin-top: 10px; }
   #copy-status { margin-top: 10px; }
+}
+
+/* Warm up the vinyl illustration and make the gym weights read as a dumbbell. */
+.music-art {
+  border: 1px solid #cfc2a9;
+  background-color: #e7decc;
+  background-image: repeating-radial-gradient(circle, #31312d 0 1px, #494841 2px 3px, #31312d 4px 6px);
+  box-shadow: 0 0 0 7px #e7decc;
+}
+.music-art::before { border-color: #d9c7a7; background: #ad7656; }
+.music-art i { background: #d7c4a3; }
+.gym-art::before, .gym-art::after {
+  top: 33px;
+  width: 15px;
+  height: 38px;
+  border: 1px solid #77766f;
+  border-radius: 3px;
+  background: #b8b2a4;
+  box-shadow: inset 3px 0 0 #d4cebf;
+}
+.gym-art::before { left: 16px; }
+.gym-art::after { right: 16px; box-shadow: inset -3px 0 0 #d4cebf; }
+.gym-art i {
+  position: absolute;
+  z-index: 1;
+  top: 50px;
+  left: 26px;
+  width: 52px;
+  height: 5px;
+  border-radius: 2px;
+  background: #55544f;
+}
+
+/* Keep the auction on the same warm, restrained palette as the homepage. */
+#auction-screen {
+  min-height: calc(100vh - 132px);
+  padding: 24px max(6%, calc((100% - 1080px) / 2)) 34px;
+  background: #f2efe8;
+  color: #292821;
+}
+#auction-screen .auction-topline {
+  min-height: 32px;
+  border-bottom: 1px solid #dcd7cc;
+  padding-bottom: 10px;
+}
+#auction-screen .room-stamp { color: #8d573e; font-size: 9px; }
+#auction-screen .return-link { color: #69675f; }
+#auction-screen .return-link:hover { color: #8d573e; }
+#auction-screen .auction-heading { margin: 22px 0 12px; }
+#auction-screen .auction-heading h2 { color: #292821; font-size: clamp(34px, 4vw, 46px); }
+#auction-screen .auction-heading h2 em { color: #8d573e; }
+#auction-screen .auction-instructions { display: none; }
+#auction-screen .song-progress { color: #77746b; }
+#auction-screen .auction-layout { grid-template-columns: minmax(0, 1.25fr) minmax(290px, .75fr); gap: clamp(24px, 4vw, 58px); }
+#auction-screen .current-song { min-height: 250px; gap: clamp(24px, 4vw, 48px); padding: 8px 0; }
+#auction-screen .album-art { box-shadow: 4px 5px 0 rgba(49, 43, 34, .12); }
+#auction-screen .mini-record { border-color: rgba(41, 40, 33, .2); background: #ded8ca; box-shadow: inset 0 0 0 5px #f2efe8, inset 0 0 0 7px #c8c0b1, inset 0 0 0 10px #f2efe8, inset 0 0 0 12px #c8c0b1; }
+#auction-screen .mini-record::before { border-color: rgba(41, 40, 33, .16); }
+#auction-screen .song-info h3 { color: #292821; font-size: clamp(30px, 4vw, 46px); }
+#auction-screen .artist-name { color: #6f6c63; }
+#auction-screen .song-status { color: #6f6c63; }
+#auction-screen .bid-panel {
+  min-height: 235px;
+  border: 1px solid #ded9ce;
+  padding: 18px 20px;
+  background: #fbfaf7;
+  text-align: left;
+}
+#auction-screen .turn-label { align-self: flex-start; color: #45443d; font-family: var(--body); font-size: 14px; letter-spacing: 0; }
+#auction-screen .turn-light { background: #829078; }
+#auction-screen .bid-amount { color: #8d573e; font-size: clamp(66px, 8vw, 84px); }
+#auction-screen .bid-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+#auction-screen .bid-status { color: #5f5d55; font-size: 13px; }
+#auction-screen .bid-limit-note { color: #6f6c63; font-size: 11px; }
+#auction-screen .round-message { color: #45443d; }
+#auction-screen .bid-error { color: #9e4937; }
+#auction-screen .bid-buttons { max-width: none; margin-top: 14px; }
+#auction-screen .bid-buttons button { border-color: #c9c3b7; border-radius: 0; color: #4b4942; }
+#auction-screen .place-bid-controls { border-color: #c9c3b7; background: #fff; }
+#auction-screen .place-bid-controls > span { color: #8d573e; }
+#auction-screen .place-bid-controls input { color: #292821; }
+#auction-screen .place-bid-controls button { border-left-color: #8d573e; background: #8d573e; color: #fffdf9; }
+#auction-screen #pass-button { background: transparent; }
+#auction-screen .retry-button { border-color: #8d573e; background: #8d573e; color: #fffdf9; }
+#auction-screen .players-lineups { gap: 36px; margin-top: 15px; padding-top: 16px; border-color: #dcd7cc; }
+#auction-screen .player-summary h3 { color: #292821; }
+#auction-screen .budget { color: #8d573e; }
+#auction-screen .budget span { color: #77746b; }
+#auction-screen .lineup li { border-top-color: #dcd7cc; background: transparent; color: #77746b; }
+#auction-screen .lineup li span:first-child { color: #8d573e; }
+#auction-screen .results-screen > h2 { color: #292821; }
+#auction-screen .results-screen > h2 em { color: #8d573e; }
+#auction-screen .result-summary { border-color: #dcd7cc; }
+#auction-screen .result-summary h3 { color: #292821; }
+#auction-screen .result-summary p, #auction-screen .result-lineup li > small { color: #8d573e; }
+#auction-screen .result-lineup li { border-color: #ded9ce; }
+#auction-screen .result-lineup strong { color: #292821; }
+#auction-screen .result-lineup li span { color: #6f6c63; }
+#auction-screen .new-draft-button { background: #8d573e; color: #fffdf9; }
+#auction-screen .copy-results-button { border-color: #aaa397; color: #4b4942; }
+#auction-screen .copy-results-button:hover { border-color: #8d573e; color: #8d573e; }
+#auction-screen #copy-status { color: #6f6c63; }
+
+@media (max-width: 760px) {
+  #auction-screen { padding: 20px 6% 30px; }
+  #auction-screen .auction-layout { grid-template-columns: minmax(0, 1.1fr) minmax(250px, .9fr); gap: 20px; }
+  #auction-screen .current-song { min-height: 210px; }
+  #auction-screen .players-lineups { gap: 22px; }
+}
+@media (max-width: 560px) {
+  #auction-screen .auction-layout { grid-template-columns: 1fr; gap: 4px; }
+  #auction-screen .current-song { min-height: 185px; gap: 20px; }
+  #auction-screen .bid-panel { min-height: 220px; }
+  #auction-screen .players-lineups { grid-template-columns: 1fr; gap: 18px; }
+  #auction-screen .lineup { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #auction-screen .bid-buttons { max-width: none; flex-direction: row; }
+  #auction-screen .place-bid-controls { width: auto; min-height: 0; }
+  #auction-screen #pass-button { width: auto; min-height: 0; }
+  #auction-screen .results-players { flex-direction: column; gap: 20px; }
+}
+@media (max-width: 380px) {
+  #auction-screen .bid-buttons { flex-direction: column; }
+  #auction-screen .bid-buttons button, #auction-screen #pass-button { min-height: 44px; }
 }
