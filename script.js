@@ -5,6 +5,7 @@ const playerOneInput = document.querySelector("#player-one");
 const playerTwoInput = document.querySelector("#player-two");
 const homeScreen = document.querySelector(".hero");
 const roomsScreen = document.querySelector(".rooms-section");
+const clubHomeScreen = document.querySelector("#club-home");
 const auctionScreen = document.querySelector("#auction-screen");
 const gameView = document.querySelector("#game-view");
 const resultsScreen = document.querySelector("#results-screen");
@@ -260,6 +261,7 @@ function resumeSavedDraft() {
   savedDraftToResume = null;
   homeScreen.hidden = true;
   roomsScreen.hidden = true;
+  clubHomeScreen.hidden = true;
   auctionScreen.hidden = false;
   gameView.hidden = false;
   resultsScreen.hidden = true;
@@ -467,6 +469,7 @@ function startDraft(names) {
   auctionScreen.hidden = false;
   homeScreen.hidden = true;
   roomsScreen.hidden = true;
+  clubHomeScreen.hidden = true;
   songTitle.textContent = "";
   songArtist.textContent = "";
   albumArtImage.hidden = true;
@@ -865,6 +868,13 @@ copyResultsButton.addEventListener("click", copyResults);
 document.querySelector("#resume-saved-draft").addEventListener("click", resumeSavedDraft);
 document.querySelector("#start-fresh-draft").addEventListener("click", startFreshAfterSavedDraft);
 
+document.querySelector("#music-category").addEventListener("click", () => {
+  clubHomeScreen.hidden = true;
+  homeScreen.hidden = false;
+  roomsScreen.hidden = false;
+  window.scrollTo(0, 0);
+});
+
 document.querySelector("#new-draft").addEventListener("click", () => {
   startDraft(players.map((player) => player.name));
 });
@@ -874,8 +884,9 @@ document.querySelector("#return-home").addEventListener("click", () => {
   if (advanceTimer) clearTimeout(advanceTimer);
   saveDraft();
   auctionScreen.hidden = true;
-  homeScreen.hidden = false;
-  roomsScreen.hidden = false;
+  clubHomeScreen.hidden = false;
+  homeScreen.hidden = true;
+  roomsScreen.hidden = true;
   updateStartButton();
   showSavedDraftPrompt();
   window.scrollTo(0, 0);

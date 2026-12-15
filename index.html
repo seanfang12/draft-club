@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#201e1a">
-  <meta name="description" content="Pick a room, spend your $20, and build the five-song lineup your friends will remember.">
-  <title>AUX DRAFT — Build your five-song lineup</title>
+  <meta name="theme-color" content="#FAF9F6">
+  <meta name="description" content="Build your dream lineup. Your favorites. Your budget. Your draft.">
+  <title>DRAFT CLUB — Build your dream lineup</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
@@ -15,13 +15,39 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="wordmark" href="#top" aria-label="AUX DRAFT home"><span class="wordmark-mark">A</span> AUX DRAFT</a>
-    <span class="header-note">THE FRIENDLY FIGHT FOR THE AUX</span>
-    <span class="issue-label">ISSUE NO. 01 <span aria-hidden="true">·</span> EST. RIGHT NOW</span>
+    <a class="wordmark" href="#top" aria-label="DRAFT CLUB home"><span class="wordmark-mark">D</span> DRAFT CLUB</a>
+    <span class="header-note">A LITTLE FRIENDLY COMPETITION</span>
+    <span class="issue-label">PICK YOUR PLAYGROUND</span>
   </header>
 
   <main id="top">
-    <section class="hero" aria-labelledby="page-title">
+    <section class="club-home" id="club-home" aria-labelledby="club-title">
+      <div class="club-intro">
+        <p class="club-eyebrow">THE DRAFT STARTS HERE <span>— 01</span></p>
+        <h1 id="club-title">Build your<br>dream <em>lineup.</em></h1>
+        <p class="club-subtitle">Your favorites. Your budget. Your draft.</p>
+      </div>
+      <div class="category-grid" aria-label="Choose a draft category">
+        <button class="category-card category-music" id="music-category" type="button">
+          <span class="category-topline">01 <span>AVAILABLE NOW</span></span>
+          <span class="category-art music-art" aria-hidden="true"><i></i></span>
+          <span class="category-bottom"><span><strong>Music</strong><small>Build a five-song lineup</small></span><span class="category-arrow" aria-hidden="true">↗</span></span>
+        </button>
+        <article class="category-card category-coming" aria-label="Food, coming soon">
+          <span class="category-topline">02 <span>COMING SOON</span></span>
+          <span class="category-art food-art" aria-hidden="true"><i></i><b></b></span>
+          <span class="category-bottom"><span><strong>Food</strong><small>Coming soon</small></span><span class="category-arrow" aria-hidden="true">—</span></span>
+        </article>
+        <article class="category-card category-coming" aria-label="Gym, coming soon">
+          <span class="category-topline">03 <span>COMING SOON</span></span>
+          <span class="category-art gym-art" aria-hidden="true"><i></i><b></b></span>
+          <span class="category-bottom"><span><strong>Gym</strong><small>Coming soon</small></span><span class="category-arrow" aria-hidden="true">—</span></span>
+        </article>
+      </div>
+      <div class="club-howto"><span>HOW TO PLAY</span><p>Choose a room, then take turns bidding on songs. Each player gets $20 to build a five-song lineup.</p></div>
+    </section>
+
+    <section class="hero" aria-labelledby="page-title" hidden>
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-line"></span> TWO PLAYERS. ONE AUX.</p>
         <h1 id="page-title">AUX<br><span>DRAFT</span><span class="title-period">.</span></h1>
@@ -49,7 +75,7 @@
       <div class="hero-rule" aria-hidden="true"><span>PLAY IT LOUD</span><span>PASS THE AUX</span><span>NO SKIPS</span></div>
     </section>
 
-    <section class="rooms-section" id="rooms" aria-labelledby="rooms-title">
+    <section class="rooms-section" id="rooms" aria-labelledby="rooms-title" hidden>
       <div class="section-heading">
         <div>
           <p class="eyebrow"><span class="eyebrow-line"></span> PICK A SIDE</p>
@@ -81,7 +107,7 @@
     </section>
 
     <section class="auction-screen" id="auction-screen" aria-labelledby="auction-title" hidden>
-      <div class="auction-topline"><p class="room-stamp" id="auction-genre">GENRE ROOM</p><button class="return-link" id="return-home" type="button">← GENRE SELECTION</button></div>
+      <div class="auction-topline"><p class="room-stamp" id="auction-genre">GENRE ROOM</p><button class="return-link" id="return-home" type="button">← SAVE &amp; RETURN HOME</button></div>
       <div id="game-view">
         <div class="auction-heading"><div><h2 id="auction-title">You each have <em>$20.</em></h2><p class="auction-instructions">Bid on songs to build your 5-song playlist.</p></div><p class="song-progress" id="song-progress">1 / 10</p></div>
         <div class="auction-layout">
@@ -112,6 +138,6 @@
     </section>
   </main>
 
-  <footer class="site-footer"><a class="wordmark" href="#top"><span class="wordmark-mark">A</span> AUX DRAFT</a><span>MADE FOR THE LOVE OF THE TRACK.</span><a href="#top" class="back-top">BACK TO TOP ↑</a></footer>
+  <footer class="site-footer"><a class="wordmark" href="#top"><span class="wordmark-mark">D</span> DRAFT CLUB</a><span>MAKE YOUR PICKS COUNT.</span><a href="#top" class="back-top">BACK TO TOP ↑</a></footer>
 </body>
 </html>
