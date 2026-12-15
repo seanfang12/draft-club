@@ -6,7 +6,14 @@ const playerTwoInput = document.querySelector("#player-two");
 const homeScreen = document.querySelector(".hero");
 const roomsScreen = document.querySelector(".rooms-section");
 const clubHomeScreen = document.querySelector("#club-home");
+const modeSelectionScreen = document.querySelector("#mode-selection");
 const auctionScreen = document.querySelector("#auction-screen");
+const modeCategoryName = document.querySelector("#mode-category-name");
+const auctionModeButton = document.querySelector("#auction-mode");
+const auctionModeStatus = document.querySelector("#auction-mode-status");
+const auctionModeDescription = document.querySelector("#auction-mode-description");
+const builderModeButton = document.querySelector("#builder-mode");
+const builderModeStatus = document.querySelector("#builder-mode-status");
 const gameView = document.querySelector("#game-view");
 const resultsScreen = document.querySelector("#results-screen");
 const songTitle = document.querySelector("#song-title");
@@ -33,6 +40,7 @@ const copyStatus = document.querySelector("#copy-status");
 
 const savedGameKey = "auxDraftSavedGame";
 let selectedRoom = "";
+let selectedCategory = "";
 let players = [];
 let draftSongs = [];
 let previousGameSongKeys = [];
@@ -876,10 +884,46 @@ copyResultsButton.addEventListener("click", copyResults);
 document.querySelector("#resume-saved-draft").addEventListener("click", resumeSavedDraft);
 document.querySelector("#start-fresh-draft").addEventListener("click", startFreshAfterSavedDraft);
 
-document.querySelector("#music-category").addEventListener("click", () => {
+function openModeSelection(category) {
+  selectedCategory = category;
+  modeCategoryName.textContent = category;
+
+  const musicAuctionAvailable = category === "Music";
+  auctionModeButton.disabled = !musicAuctionAvailable;
+  auctionModeStatus.textContent = musicAuctionAvailable ? "AVAILABLE NOW" : "COMING SOON";
+  auctionModeDescription.textContent = musicAuctionAvailable
+    ? "Choose a genre, then bid on songs."
+    : `${category} drafts are coming soon.`;
+  builderModeButton.disabled = true;
+  builderModeStatus.textContent = "COMING SOON";
+
+  clubHomeScreen.hidden = true;
+  modeSelectionScreen.hidden = false;
+  homeScreen.hidden = true;
+  roomsScreen.hidden = true;
+  auctionScreen.hidden = true;
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll(".category-card[data-category]").forEach((card) => {
+  card.addEventListener("click", () => openModeSelection(card.dataset.category));
+});
+
+document.querySelector("#back-to-categories").addEventListener("click", () => {
+  modeSelectionScreen.hidden = true;
+  clubHomeScreen.hidden = false;
+  window.scrollTo(0, 0);
+});
+
+auctionModeButton.addEventListener("click", () => {
+  if (selectedCategory !== "Music" || auctionModeButton.disabled) return;
+
+  modeSelectionScreen.hidden = true;
   clubHomeScreen.hidden = true;
   homeScreen.hidden = false;
   roomsScreen.hidden = false;
+  showSavedDraftPrompt();
+  updateStartButton();
   window.scrollTo(0, 0);
 });
 
@@ -892,6 +936,7 @@ function returnToClubHome() {
   if (advanceTimer) clearTimeout(advanceTimer);
   saveDraft();
   auctionScreen.hidden = true;
+  modeSelectionScreen.hidden = true;
   clubHomeScreen.hidden = false;
   homeScreen.hidden = true;
   roomsScreen.hidden = true;

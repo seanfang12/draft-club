@@ -28,23 +28,44 @@
         <p class="club-subtitle">Your favorites. Your budget. Your draft.</p>
       </div>
       <div class="category-grid" aria-label="Choose a draft category">
-        <button class="category-card category-music" id="music-category" type="button">
+        <button class="category-card category-music" type="button" data-category="Music">
           <span class="category-topline">01 <span>AVAILABLE NOW</span></span>
           <span class="category-art music-art" aria-hidden="true"><i></i></span>
           <span class="category-bottom"><span><strong>Music</strong><small>Build a five-song lineup</small></span><span class="category-arrow" aria-hidden="true">↗</span></span>
         </button>
-        <article class="category-card category-coming" aria-label="Food, coming soon">
+        <button class="category-card category-coming" type="button" data-category="Food" aria-label="Choose Food, modes coming soon">
           <span class="category-topline">02 <span>COMING SOON</span></span>
           <span class="category-art food-art" aria-hidden="true"><i></i><b></b></span>
           <span class="category-bottom"><span><strong>Food</strong><small>Coming soon</small></span><span class="category-arrow" aria-hidden="true">—</span></span>
-        </article>
-        <article class="category-card category-coming" aria-label="Gym, coming soon">
+        </button>
+        <button class="category-card category-coming" type="button" data-category="Gym" aria-label="Choose Gym, modes coming soon">
           <span class="category-topline">03 <span>COMING SOON</span></span>
           <span class="category-art gym-art" aria-hidden="true"><i></i><b></b></span>
           <span class="category-bottom"><span><strong>Gym</strong><small>Coming soon</small></span><span class="category-arrow" aria-hidden="true">—</span></span>
-        </article>
+        </button>
       </div>
       <div class="club-howto"><span>HOW TO PLAY</span><p>Choose a room, then take turns bidding on songs. Each player gets $20 to build a five-song lineup.</p></div>
+    </section>
+
+    <section class="mode-selection" id="mode-selection" aria-labelledby="mode-title" hidden>
+      <div class="mode-heading">
+        <p class="mode-category" id="mode-category-name">Music</p>
+        <h1 id="mode-title">Choose a mode.</h1>
+        <p class="mode-subtitle">Pick how you want to play.</p>
+      </div>
+      <div class="mode-grid" aria-label="Choose a game mode">
+        <button class="mode-card" id="auction-mode" type="button" disabled>
+          <span class="mode-status" id="auction-mode-status">COMING SOON</span>
+          <span class="mode-card-main"><strong>Auction</strong><span class="mode-arrow" aria-hidden="true">↗</span></span>
+          <span class="mode-description" id="auction-mode-description">Choose a genre, then bid on songs.</span>
+        </button>
+        <button class="mode-card" id="builder-mode" type="button" disabled>
+          <span class="mode-status" id="builder-mode-status">COMING SOON</span>
+          <span class="mode-card-main"><strong>$20 Builder</strong><span class="mode-arrow" aria-hidden="true">—</span></span>
+          <span class="mode-description">Build a lineup with a $20 budget.</span>
+        </button>
+      </div>
+      <button class="back-categories" id="back-to-categories" type="button">← All categories</button>
     </section>
 
     <section class="hero" aria-labelledby="page-title" hidden>
