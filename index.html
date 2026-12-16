@@ -40,10 +40,10 @@
           <span class="category-art food-art" aria-hidden="true"><i></i><b></b></span>
           <span class="category-bottom"><span><strong>Food</strong><small>Coming soon</small></span><span class="category-arrow" aria-hidden="true">—</span></span>
         </button>
-        <button class="category-card category-coming" type="button" data-category="Gym" aria-label="Choose Gym, modes coming soon">
-          <span class="category-topline">03 <span>COMING SOON</span></span>
+        <button class="category-card" type="button" data-category="Gym" aria-label="Choose Gym, available now">
+          <span class="category-topline">03 <span>AVAILABLE NOW</span></span>
           <span class="category-art gym-art" aria-hidden="true"><i></i><b></b></span>
-          <span class="category-bottom"><span><strong>Gym</strong><small>Coming soon</small></span><span class="category-arrow" aria-hidden="true">—</span></span>
+          <span class="category-bottom"><span><strong>Gym</strong><small>Choose a workout focus</small></span><span class="category-arrow" aria-hidden="true">↗</span></span>
         </button>
       </div>
       <div class="club-howto"><span>HOW TO PLAY</span><p>Choose a room, then take turns bidding on songs. Each player gets $20 to build a five-song lineup.</p></div>
@@ -68,6 +68,32 @@
         </button>
       </div>
       <button class="back-categories" id="back-to-categories" type="button">← All categories</button>
+    </section>
+
+    <section class="gym-focus-screen" id="gym-focus-screen" aria-labelledby="gym-focus-title" hidden>
+      <div class="mode-heading">
+        <p class="mode-category">GYM DRAFT</p>
+        <h1 id="gym-focus-title">Choose your focus.</h1>
+        <p class="mode-subtitle" id="gym-focus-description">Choose the exercises for this round.</p>
+      </div>
+      <div class="mode-grid gym-focus-grid" aria-label="Choose a workout focus">
+        <button class="mode-card gym-focus-card" type="button" data-gym-focus="upper">
+          <span class="mode-status">UPPER BODY</span>
+          <span class="mode-card-main"><strong>Upper Body</strong><span class="mode-arrow" aria-hidden="true">↗</span></span>
+          <span class="mode-description">Chest, back, shoulders, and arms.</span>
+        </button>
+        <button class="mode-card gym-focus-card" type="button" data-gym-focus="lower">
+          <span class="mode-status">LOWER BODY</span>
+          <span class="mode-card-main"><strong>Lower Body</strong><span class="mode-arrow" aria-hidden="true">↗</span></span>
+          <span class="mode-description">Quads, glutes, hamstrings, and calves.</span>
+        </button>
+        <button class="mode-card gym-focus-card" type="button" data-gym-focus="full">
+          <span class="mode-status">FULL BODY</span>
+          <span class="mode-card-main"><strong>Full Body</strong><span class="mode-arrow" aria-hidden="true">↗</span></span>
+          <span class="mode-description">A balanced mix of upper, lower, and core.</span>
+        </button>
+      </div>
+      <button class="back-categories" id="back-to-gym-modes" type="button">← Gym modes</button>
     </section>
 
     <section class="food-builder-screen" id="builder-screen" aria-label="Category Builder" hidden>

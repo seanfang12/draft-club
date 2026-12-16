@@ -7,6 +7,7 @@ const homeScreen = document.querySelector(".hero");
 const roomsScreen = document.querySelector(".rooms-section");
 const clubHomeScreen = document.querySelector("#club-home");
 const modeSelectionScreen = document.querySelector("#mode-selection");
+const gymFocusScreen = document.querySelector("#gym-focus-screen");
 const builderScreen = document.querySelector("#builder-screen");
 const builderBoardView = document.querySelector("#builder-board-view");
 const musicBuilderGenreStep = document.querySelector("#music-builder-genre-step");
@@ -74,6 +75,9 @@ const savedGameKey = "auxDraftSavedGame";
 let selectedRoom = "";
 let selectedCategory = "";
 let activeCategoryAuction = "";
+let activeGymFocus = "";
+let builderBoardFocus = "";
+let pendingGymMode = "";
 const builderBoards = { Food: [], Gym: [], Music: [] };
 const builderSelections = { Food: [], Gym: [], Music: [] };
 const builderBudgets = { Food: 20, Gym: 20, Music: 20 };
@@ -962,6 +966,7 @@ function openModeSelection(category) {
 
   clubHomeScreen.hidden = true;
   modeSelectionScreen.hidden = false;
+  gymFocusScreen.hidden = true;
   builderScreen.hidden = true;
   builderResultsScreen.hidden = true;
   foodAuctionScreen.hidden = true;
@@ -980,6 +985,7 @@ document.querySelector("#back-to-categories").addEventListener("click", () => {
   musicBuilderLoading = false;
   musicBuilderLoadingScreen.hidden = true;
   modeSelectionScreen.hidden = true;
+  gymFocusScreen.hidden = true;
   clubHomeScreen.hidden = false;
   window.scrollTo(0, 0);
 });
@@ -987,7 +993,16 @@ document.querySelector("#back-to-categories").addEventListener("click", () => {
 auctionModeButton.addEventListener("click", () => {
   if (auctionModeButton.disabled) return;
 
-  if (selectedCategory === "Food" || selectedCategory === "Gym") {
+  if (selectedCategory === "Gym") {
+    pendingGymMode = "Auction";
+    document.querySelector("#gym-focus-description").textContent = "Choose a focus for this auction.";
+    modeSelectionScreen.hidden = true;
+    gymFocusScreen.hidden = false;
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  if (selectedCategory === "Food") {
     activeCategoryAuction = selectedCategory;
     modeSelectionScreen.hidden = true;
     foodAuctionScreen.hidden = false;
@@ -1016,6 +1031,79 @@ auctionModeButton.addEventListener("click", () => {
   window.scrollTo(0, 0);
 });
 
+document.querySelector("#back-to-gym-modes").addEventListener("click", () => openModeSelection("Gym"));
+
+document.querySelectorAll("[data-gym-focus]").forEach((button) => {
+  button.addEventListener("click", () => {
+    activeGymFocus = button.dataset.gymFocus;
+    gymFocusScreen.hidden = true;
+
+    if (pendingGymMode === "Builder") {
+      builderScreen.hidden = false;
+      builderResultsScreen.hidden = true;
+      document.querySelector("#back-to-builder-modes").textContent = "← Gym modes";
+      buildBuilderBoard("Gym", builderBoardFocus !== activeGymFocus);
+      builderBoardFocus = activeGymFocus;
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    activeCategoryAuction = "Gym";
+    foodAuctionScreen.hidden = false;
+    foodAuctionSetup.hidden = false;
+    foodAuctionPreview.hidden = true;
+    foodAuctionResults.hidden = true;
+    document.querySelector("#food-auction-label").textContent = `GYM AUCTION · ${getGymFocusName().toUpperCase()}`;
+    document.querySelector("#food-auction-title").textContent = "Set your lineup.";
+    document.querySelector("#food-auction-setup-description").textContent = "Two players. $20 each. Five exercise slots.";
+    document.querySelector("#food-auction-item-label").textContent = "exercises";
+    document.querySelector("#food-auction-modes").textContent = "← Gym modes";
+    window.scrollTo(0, 0);
+  });
+});
+
+function getGymFocusName() {
+  if (activeGymFocus === "upper") return "Upper Body";
+  if (activeGymFocus === "lower") return "Lower Body";
+  return "Full Body";
+}
+
+function shuffleItems(items) {
+  const shuffledItems = items.slice();
+  for (let i = shuffledItems.length - 1; i > 0; i--) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+    [shuffledItems[i], shuffledItems[randomIndex]] = [shuffledItems[randomIndex], shuffledItems[i]];
+  }
+  return shuffledItems;
+}
+
+function getGymExercisesForFocus() {
+  if (activeGymFocus === "upper") return exercises.filter((item) => item.group === "upper");
+  if (activeGymFocus === "lower") return exercises.filter((item) => item.group === "lower");
+  return exercises.filter((item) => ["upper", "lower", "core"].includes(item.group));
+}
+
+function getFullBodyBuilderItems(price) {
+  const groups = ["upper", "lower", "core"];
+  const itemsByGroup = {};
+  groups.forEach((group) => {
+    itemsByGroup[group] = shuffleItems(exercises.filter((item) => item.price === price && item.group === group));
+  });
+
+  const pickedItems = [];
+  while (pickedItems.length < 5) {
+    let addedAnItem = false;
+    groups.forEach((group) => {
+      if (pickedItems.length < 5 && itemsByGroup[group].length > 0) {
+        pickedItems.push(itemsByGroup[group].pop());
+        addedAnItem = true;
+      }
+    });
+    if (!addedAnItem) break;
+  }
+  return pickedItems;
+}
+
 function updateFoodAuctionStartButton() {
   foodAuctionStartButton.disabled = !foodAuctionPlayerOneInput.value.trim()
     || !foodAuctionPlayerTwoInput.value.trim();
@@ -1025,26 +1113,37 @@ foodAuctionPlayerOneInput.addEventListener("input", updateFoodAuctionStartButton
 foodAuctionPlayerTwoInput.addEventListener("input", updateFoodAuctionStartButton);
 
 function chooseCategoryAuctionItems() {
-  const availableItems = activeCategoryAuction === "Gym" ? exercises : foods;
-  const shuffledItems = availableItems.slice();
-
-  for (let i = shuffledItems.length - 1; i > 0; i--) {
-    const randomIndex = Math.floor(Math.random() * (i + 1));
-    [shuffledItems[i], shuffledItems[randomIndex]] = [shuffledItems[randomIndex], shuffledItems[i]];
+  if (activeCategoryAuction === "Gym") {
+    const availableExercises = getGymExercisesForFocus();
+    if (activeGymFocus === "full") {
+      const fullBodyItems = [];
+      [["upper", 4], ["lower", 3], ["core", 3]].forEach(([group, count]) => {
+        fullBodyItems.push(...shuffleItems(availableExercises.filter((item) => item.group === group)).slice(0, count));
+      });
+      return takeTenUniqueItems(fullBodyItems);
+    }
+    return takeTenUniqueItems(availableExercises);
   }
+  return takeTenUniqueItems(foods);
+}
 
-  const uniqueItems = [];
-  shuffledItems.forEach((item) => {
-    if (!uniqueItems.some((chosenItem) => chosenItem.name === item.name) && uniqueItems.length < 10) {
-      uniqueItems.push(item);
+function takeTenUniqueItems(items) {
+  const selectedItems = [];
+  shuffleItems(items).forEach((item) => {
+    if (!selectedItems.some((selectedItem) => selectedItem.name === item.name) && selectedItems.length < 10) {
+      selectedItems.push(item);
     }
   });
-  return uniqueItems;
+  return selectedItems;
 }
 
 function startCategoryAuctionRound() {
   if (!foodAuctionPlayerOneInput.value.trim() || !foodAuctionPlayerTwoInput.value.trim()) return;
   categoryAuctionItems = chooseCategoryAuctionItems();
+  if (categoryAuctionItems.length !== 10) {
+    foodAuctionMessage.textContent = "There are not enough unique items for this auction. Choose another focus.";
+    return;
+  }
   categoryAuctionPlayers = [
     { name: foodAuctionPlayerOneInput.value.trim(), budget: 20, items: [] },
     { name: foodAuctionPlayerTwoInput.value.trim(), budget: 20, items: [] }
@@ -1196,7 +1295,9 @@ function showCategoryAuctionResults() {
     foodAuctionResultPlayers.append(panel);
   });
 
-  document.querySelector("#food-auction-results-label").textContent = `${activeCategoryAuction.toUpperCase()} AUCTION`;
+  document.querySelector("#food-auction-results-label").textContent = activeCategoryAuction === "Gym"
+    ? `GYM AUCTION · ${getGymFocusName().toUpperCase()}`
+    : `${activeCategoryAuction.toUpperCase()} AUCTION`;
   document.querySelector("#food-auction-results-title").textContent = activeCategoryAuction === "Gym"
     ? "The final exercise lineup."
     : "The final food lineup.";
@@ -1287,15 +1388,11 @@ document.querySelector("#food-auction-home").addEventListener("click", returnToC
 document.querySelector("#food-auction-play-again").addEventListener("click", startCategoryAuctionRound);
 
 function pickFiveBuilderItems(price, category) {
-  const availableItems = category === "Gym" ? exercises : foods;
-  const itemsInTier = availableItems.filter((item) => item.price === price);
-
-  for (let i = itemsInTier.length - 1; i > 0; i--) {
-    const randomIndex = Math.floor(Math.random() * (i + 1));
-    [itemsInTier[i], itemsInTier[randomIndex]] = [itemsInTier[randomIndex], itemsInTier[i]];
+  if (category === "Gym") {
+    if (activeGymFocus === "full") return getFullBodyBuilderItems(price);
+    return shuffleItems(getGymExercisesForFocus().filter((item) => item.price === price)).slice(0, 5);
   }
-
-  return itemsInTier.slice(0, 5);
+  return shuffleItems(foods.filter((item) => item.price === price)).slice(0, 5);
 }
 
 function buildBuilderBoard(category, startFresh = false) {
@@ -1304,7 +1401,9 @@ function buildBuilderBoard(category, startFresh = false) {
   musicBuilderGenreStep.hidden = true;
   builderPriceBoard.replaceChildren();
   builderSelectionMessage.textContent = "";
-  document.querySelector("#builder-type-label").textContent = `${category.toUpperCase()} BUILDER`;
+  document.querySelector("#builder-type-label").textContent = category === "Gym"
+    ? `GYM BUILDER · ${getGymFocusName().toUpperCase()}`
+    : `${category.toUpperCase()} BUILDER`;
   document.querySelector("#builder-title").textContent = category === "Gym"
     ? "Build your training lineup."
     : category === "Music" ? "Build your playlist."
@@ -1329,8 +1428,16 @@ function buildBuilderBoard(category, startFresh = false) {
     const heading = document.createElement("h2");
     heading.textContent = `$${price}`;
 
+    const tierItems = builderBoards[category].filter((item) => item.price === price);
+    if (category === "Gym" && tierItems.length < 5) {
+      const availableCount = document.createElement("small");
+      availableCount.className = "gym-tier-count";
+      availableCount.textContent = `${tierItems.length} available`;
+      heading.append(availableCount);
+    }
+
     const itemsList = document.createElement("ul");
-    builderBoards[category].filter((item) => item.price === price).forEach((item) => {
+    tierItems.forEach((item) => {
       const listItem = document.createElement("li");
       const optionButton = document.createElement("button");
       optionButton.type = "button";
@@ -1429,7 +1536,9 @@ function showBuilderResults() {
     builderResultsLineup.append(listItem);
   });
 
-  const builderName = `${activeBuilderCategory.toUpperCase()} BUILDER`;
+  const builderName = activeBuilderCategory === "Gym"
+    ? `GYM BUILDER · ${getGymFocusName().toUpperCase()}`
+    : `${activeBuilderCategory.toUpperCase()} BUILDER`;
   document.querySelector("#builder-results-type-label").textContent = builderName;
   builderResultsTitle.textContent = activeBuilderCategory === "Gym"
     ? "Your training lineup."
@@ -1497,6 +1606,15 @@ function selectBuilderItem(event) {
 
 builderModeButton.addEventListener("click", () => {
   if (!builderModeButton.disabled) {
+    if (selectedCategory === "Gym") {
+      pendingGymMode = "Builder";
+      document.querySelector("#gym-focus-description").textContent = "Choose a focus for your $20 Builder.";
+      modeSelectionScreen.hidden = true;
+      gymFocusScreen.hidden = false;
+      window.scrollTo(0, 0);
+      return;
+    }
+
     activeBuilderCategory = selectedCategory;
     modeSelectionScreen.hidden = true;
     builderResultsScreen.hidden = true;
@@ -1679,6 +1797,7 @@ function returnToClubHome() {
   saveDraft();
   auctionScreen.hidden = true;
   modeSelectionScreen.hidden = true;
+  gymFocusScreen.hidden = true;
   builderScreen.hidden = true;
   builderResultsScreen.hidden = true;
   foodAuctionScreen.hidden = true;
