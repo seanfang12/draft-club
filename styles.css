@@ -899,6 +899,31 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
 .food-price-tier li { min-height: 45px; border-top: 1px solid var(--club-line); padding: 0; }
 .food-option { display: block; width: 100%; min-height: 44px; border: 1px solid transparent; padding: 8px 7px; background: transparent; color: var(--club-ink); font-size: 12px; line-height: 1.4; text-align: left; cursor: pointer; }
 .food-option { overflow-wrap: anywhere; }
+.music-builder-genre-title { margin: 0 0 12px; color: var(--club-ink); font-family: var(--display); font-size: clamp(44px, 6vw, 68px); letter-spacing: -.055em; line-height: 1; }
+.music-builder-genre-description { margin: 0; color: var(--club-muted); font-size: 14px; line-height: 1.6; }
+.music-builder-genre-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 30px; }
+.music-builder-genre-card { min-height: 130px; padding: 15px; }
+.music-builder-genre-card .mode-card-main strong { font-size: clamp(17px, 2vw, 23px); }
+.music-builder-status { min-height: 18px; margin: 16px 0 0; color: var(--club-accent); font-size: 12px; line-height: 1.5; }
+.music-builder-loading { display: flex; min-height: 260px; align-items: center; justify-content: center; gap: 18px; color: var(--club-ink); }
+.music-builder-spinner { width: 24px; height: 24px; flex: 0 0 24px; border: 2px solid var(--club-line); border-top-color: var(--club-accent); border-radius: 50%; animation: spin 1.2s linear infinite; }
+.music-builder-loading h1 { margin: 0 0 7px; font-family: var(--display); font-size: clamp(28px, 4vw, 40px); letter-spacing: -.04em; }
+.music-builder-loading p { margin: 0; color: var(--club-muted); font-size: 13px; }
+.music-builder-retry { margin-top: 8px; border: 1px solid var(--club-ink); padding: 10px 16px; background: transparent; color: var(--club-ink); font: inherit; cursor: pointer; }
+.music-builder-retry:hover { border-color: var(--club-accent); color: var(--club-accent); }
+.music-builder-retry:focus-visible { outline: 2px solid var(--club-accent); outline-offset: 3px; }
+.music-builder-option { display: flex; align-items: center; gap: 8px; padding: 6px; }
+.music-builder-artwork, .music-builder-artwork-placeholder { width: 36px; height: 36px; flex: 0 0 36px; border: 1px solid var(--club-line); object-fit: cover; }
+.music-builder-artwork-placeholder { background: #DED0BD; }
+.music-builder-song-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.music-builder-song-copy strong { display: -webkit-box; overflow: hidden; color: var(--club-ink); font-size: 10px; font-weight: 600; line-height: 1.3; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.music-builder-song-copy small { overflow: hidden; color: var(--club-muted); font-size: 9px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.music-builder-result-item { grid-template-columns: 48px 42px minmax(0, 1fr) auto !important; }
+.music-builder-result-art { display: block; width: 36px; height: 36px; border: 1px solid var(--club-line); background: #DED0BD; }
+.music-builder-result-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.music-builder-result-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.music-builder-result-copy > span { display: -webkit-box; overflow: hidden; font-family: var(--display); font-size: clamp(16px, 2.2vw, 21px); line-height: 1.2; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.music-builder-result-copy small { overflow: hidden; color: var(--club-muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .food-option:hover { background: #DED0BD; }
 .food-option.is-selected { border-color: var(--club-accent); background: #DED0BD; }
 .food-option:focus-visible { outline: 2px solid var(--club-accent); outline-offset: -2px; }
@@ -979,6 +1004,7 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
 }
 @media (max-width: 900px) {
   .food-price-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .music-builder-genre-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 650px) {
   .food-builder-screen { padding-top: 44px; }
@@ -988,6 +1014,7 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
   .food-auction-screen { padding-top: 38px; }
   .food-auction-name-fields, .food-auction-players, .food-auction-result-players { grid-template-columns: 1fr; }
   .food-price-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .music-builder-genre-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
 @media (max-width: 420px) {
   .food-price-board { grid-template-columns: 1fr; }

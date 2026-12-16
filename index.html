@@ -70,20 +70,40 @@
       <button class="back-categories" id="back-to-categories" type="button">← All categories</button>
     </section>
 
-    <section class="food-builder-screen" id="builder-screen" aria-labelledby="builder-title" hidden>
-      <div class="food-builder-heading">
-        <div>
-          <p class="food-builder-eyebrow" id="builder-type-label">FOOD BUILDER</p>
-          <h1 id="builder-title">Build your lineup.</h1>
+    <section class="food-builder-screen" id="builder-screen" aria-label="Category Builder" hidden>
+      <div id="music-builder-genre-step" hidden>
+        <div id="music-builder-genre-choices">
+          <p class="food-builder-eyebrow">MUSIC BUILDER</p>
+          <h1 class="music-builder-genre-title">Choose your sound.</h1>
+          <p class="music-builder-genre-description">Pick a genre to find 25 real songs for your $20 draft.</p>
+          <div class="music-builder-genre-grid" id="music-builder-genres" aria-label="Choose a music genre"></div>
         </div>
-        <div class="food-builder-summary">
-          <div><span>REMAINING BUDGET</span><strong id="builder-budget-remaining">$20</strong></div>
-          <div><span>LINEUP</span><strong id="builder-lineup-count">0 / 5</strong></div>
+        <div class="music-builder-loading" id="music-builder-loading" role="status" aria-live="polite" hidden>
+          <span class="music-builder-spinner" aria-hidden="true"></span>
+          <div>
+            <h1>Finding your next favorites.</h1>
+            <p>Picking songs for your draft...</p>
+          </div>
         </div>
+        <p class="music-builder-status" id="music-builder-status" role="status" aria-live="polite" hidden></p>
+        <button class="music-builder-retry" id="music-builder-retry" type="button" hidden>Try Again</button>
       </div>
-      <p class="food-selection-message" id="builder-selection-message" role="status" aria-live="polite"></p>
-      <div class="food-price-board" id="builder-price-board" aria-label="Builder options by price tier"></div>
-      <button class="food-finish-button" id="finish-builder-draft" type="button" disabled>Finish Draft</button>
+
+      <div id="builder-board-view" hidden>
+        <div class="food-builder-heading">
+          <div>
+            <p class="food-builder-eyebrow" id="builder-type-label">FOOD BUILDER</p>
+            <h1 id="builder-title">Build your lineup.</h1>
+          </div>
+          <div class="food-builder-summary">
+            <div><span>REMAINING BUDGET</span><strong id="builder-budget-remaining">$20</strong></div>
+            <div><span>LINEUP</span><strong id="builder-lineup-count">0 / 5</strong></div>
+          </div>
+        </div>
+        <p class="food-selection-message" id="builder-selection-message" role="status" aria-live="polite"></p>
+        <div class="food-price-board" id="builder-price-board" aria-label="Builder options by price tier"></div>
+        <button class="food-finish-button" id="finish-builder-draft" type="button" disabled>Finish Draft</button>
+      </div>
       <button class="back-categories" id="back-to-builder-modes" type="button">← Builder modes</button>
     </section>
 

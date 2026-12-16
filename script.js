@@ -8,6 +8,13 @@ const roomsScreen = document.querySelector(".rooms-section");
 const clubHomeScreen = document.querySelector("#club-home");
 const modeSelectionScreen = document.querySelector("#mode-selection");
 const builderScreen = document.querySelector("#builder-screen");
+const builderBoardView = document.querySelector("#builder-board-view");
+const musicBuilderGenreStep = document.querySelector("#music-builder-genre-step");
+const musicBuilderGenreChoices = document.querySelector("#music-builder-genre-choices");
+const musicBuilderLoadingScreen = document.querySelector("#music-builder-loading");
+const musicBuilderGenres = document.querySelector("#music-builder-genres");
+const musicBuilderStatus = document.querySelector("#music-builder-status");
+const musicBuilderRetryButton = document.querySelector("#music-builder-retry");
 const builderPriceBoard = document.querySelector("#builder-price-board");
 const builderLineupCount = document.querySelector("#builder-lineup-count");
 const builderBudgetRemaining = document.querySelector("#builder-budget-remaining");
@@ -67,10 +74,13 @@ const savedGameKey = "auxDraftSavedGame";
 let selectedRoom = "";
 let selectedCategory = "";
 let activeCategoryAuction = "";
-const builderBoards = { Food: [], Gym: [] };
-const builderSelections = { Food: [], Gym: [] };
-const builderBudgets = { Food: 20, Gym: 20 };
+const builderBoards = { Food: [], Gym: [], Music: [] };
+const builderSelections = { Food: [], Gym: [], Music: [] };
+const builderBudgets = { Food: 20, Gym: 20, Music: 20 };
 let activeBuilderCategory = "";
+let musicBuilderGenre = "";
+let musicBuilderRequest = 0;
+let musicBuilderLoading = false;
 let categoryAuctionItems = [];
 let categoryAuctionPlayers = [];
 let categoryAuctionCurrentIndex = 0;
@@ -385,7 +395,7 @@ function getBalancedAllGenresOrder(eligibleSongs) {
   return balancedOrder;
 }
 
-function isCleanMatch(result, expectedSong) {
+function isCleanMatch(result, expectedSong, requireArtwork = true) {
   const blockedVersionWords = /\b(live|karaoke|tribute|remix|instrumental|cover)\b/i;
   const resultDescription = `${result.trackName || ""} ${result.collectionName || ""}`;
 
@@ -393,10 +403,10 @@ function isCleanMatch(result, expectedSong) {
     && normalizeText(result.trackName || "") === normalizeText(expectedSong.title)
     && normalizeText(result.artistName || "") === normalizeText(expectedSong.artist)
     && !blockedVersionWords.test(resultDescription)
-    && Boolean(result.artworkUrl100);
+    && (!requireArtwork || Boolean(result.artworkUrl100));
 }
 
-async function findSongOnItunes(expectedSong) {
+async function findSongOnItunes(expectedSong, requireArtwork = true) {
   const searchURL = new URL("https://itunes.apple.com/search");
   searchURL.search = new URLSearchParams({
     term: `${expectedSong.title} ${expectedSong.artist}`,
@@ -425,7 +435,7 @@ async function findSongOnItunes(expectedSong) {
   }
 
   const results = Array.isArray(data.results) ? data.results : [];
-  return results.find((result) => isCleanMatch(result, expectedSong)) || null;
+  return results.find((result) => isCleanMatch(result, expectedSong, requireArtwork)) || null;
 }
 
 async function getTenRealSongs(activeRequest) {
@@ -925,12 +935,15 @@ document.querySelector("#resume-saved-draft").addEventListener("click", resumeSa
 document.querySelector("#start-fresh-draft").addEventListener("click", startFreshAfterSavedDraft);
 
 function openModeSelection(category) {
+  musicBuilderRequest += 1;
+  musicBuilderLoading = false;
+  musicBuilderLoadingScreen.hidden = true;
   selectedCategory = category;
   modeCategoryName.textContent = category;
 
   const musicAuctionAvailable = category === "Music";
   const categoryAuctionAvailable = category === "Food" || category === "Gym";
-  const builderAvailable = category === "Food" || category === "Gym";
+  const builderAvailable = category === "Food" || category === "Gym" || category === "Music";
   auctionModeButton.disabled = !musicAuctionAvailable && !categoryAuctionAvailable;
   auctionModeStatus.textContent = musicAuctionAvailable || categoryAuctionAvailable ? "AVAILABLE NOW" : "COMING SOON";
   auctionModeDescription.textContent = musicAuctionAvailable
@@ -944,6 +957,7 @@ function openModeSelection(category) {
   document.querySelector("#builder-mode-description").textContent = category === "Food"
     ? "Build a five-item food lineup for $20."
     : category === "Gym" ? "Build a five-exercise lineup for $20."
+    : category === "Music" ? "Choose a genre, then build a five-song lineup for $20."
     : "The $20 Builder is coming soon.";
 
   clubHomeScreen.hidden = true;
@@ -962,6 +976,9 @@ document.querySelectorAll(".category-card[data-category]").forEach((card) => {
 });
 
 document.querySelector("#back-to-categories").addEventListener("click", () => {
+  musicBuilderRequest += 1;
+  musicBuilderLoading = false;
+  musicBuilderLoadingScreen.hidden = true;
   modeSelectionScreen.hidden = true;
   clubHomeScreen.hidden = false;
   window.scrollTo(0, 0);
@@ -1283,10 +1300,15 @@ function pickFiveBuilderItems(price, category) {
 
 function buildBuilderBoard(category, startFresh = false) {
   activeBuilderCategory = category;
+  builderBoardView.hidden = false;
+  musicBuilderGenreStep.hidden = true;
   builderPriceBoard.replaceChildren();
   builderSelectionMessage.textContent = "";
   document.querySelector("#builder-type-label").textContent = `${category.toUpperCase()} BUILDER`;
-  document.querySelector("#builder-title").textContent = category === "Gym" ? "Build your training lineup." : "Build your lineup.";
+  document.querySelector("#builder-title").textContent = category === "Gym"
+    ? "Build your training lineup."
+    : category === "Music" ? "Build your playlist."
+    : "Build your lineup.";
   document.querySelector("#builder-price-board").setAttribute("aria-label", `${category} options by price tier`);
 
   if (startFresh || builderBoards[category].length === 0) {
@@ -1310,19 +1332,48 @@ function buildBuilderBoard(category, startFresh = false) {
     const itemsList = document.createElement("ul");
     builderBoards[category].filter((item) => item.price === price).forEach((item) => {
       const listItem = document.createElement("li");
-      const foodButton = document.createElement("button");
-      foodButton.type = "button";
-      foodButton.className = "food-option";
-      foodButton.textContent = item.name;
-      foodButton.dataset.name = item.name;
-      foodButton.dataset.price = String(item.price);
+      const optionButton = document.createElement("button");
+      optionButton.type = "button";
+      optionButton.className = "food-option";
+      if (category === "Music") {
+        optionButton.classList.add("music-builder-option");
+        if (item.artworkUrl100) {
+          const artwork = document.createElement("img");
+          artwork.className = "music-builder-artwork";
+          artwork.src = item.artworkUrl100;
+          artwork.alt = "";
+          artwork.loading = "lazy";
+          artwork.onerror = () => { artwork.hidden = true; };
+          optionButton.append(artwork);
+        } else {
+          const placeholder = document.createElement("span");
+          placeholder.className = "music-builder-artwork-placeholder";
+          placeholder.setAttribute("aria-hidden", "true");
+          optionButton.append(placeholder);
+        }
+        const songCopy = document.createElement("span");
+        songCopy.className = "music-builder-song-copy";
+        const songTitle = document.createElement("strong");
+        const artistName = document.createElement("small");
+        songTitle.textContent = item.trackName;
+        artistName.textContent = item.artistName;
+        songCopy.append(songTitle, artistName);
+        optionButton.append(songCopy);
+      } else {
+        optionButton.textContent = item.name;
+      }
+      const itemName = category === "Music" ? item.trackName : item.name;
+      const itemArtist = category === "Music" ? item.artistName : "";
+      optionButton.dataset.name = itemName;
+      optionButton.dataset.artist = itemArtist;
+      optionButton.dataset.price = String(item.price);
       const isSelected = builderSelections[category].some((selectedItem) =>
-        selectedItem.name === item.name && selectedItem.price === item.price
+        selectedItem.name === itemName && selectedItem.artist === itemArtist && selectedItem.price === item.price
       );
-      foodButton.classList.toggle("is-selected", isSelected);
-      foodButton.setAttribute("aria-pressed", String(isSelected));
-      foodButton.addEventListener("click", selectBuilderItem);
-      listItem.append(foodButton);
+      optionButton.classList.toggle("is-selected", isSelected);
+      optionButton.setAttribute("aria-pressed", String(isSelected));
+      optionButton.addEventListener("click", selectBuilderItem);
+      listItem.append(optionButton);
       itemsList.append(listItem);
     });
 
@@ -1345,18 +1396,48 @@ function showBuilderResults() {
   builderResultsLineup.replaceChildren();
   selection.forEach((selectedItem) => {
     const listItem = document.createElement("li");
-    const name = document.createElement("span");
+    if (activeBuilderCategory === "Music") {
+      const musicArtwork = document.createElement("span");
+      musicArtwork.className = "music-builder-result-art";
+      if (selectedItem.artworkUrl100) {
+        const artwork = document.createElement("img");
+        artwork.src = selectedItem.artworkUrl100;
+        artwork.alt = "";
+        artwork.loading = "lazy";
+        artwork.onerror = () => { artwork.hidden = true; };
+        musicArtwork.append(artwork);
+      }
+      listItem.append(musicArtwork);
+    }
     const price = document.createElement("strong");
-    name.textContent = selectedItem.name;
     price.textContent = `$${selectedItem.price}`;
-    listItem.append(name, price);
+    if (activeBuilderCategory === "Music") {
+      listItem.classList.add("music-builder-result-item");
+      const songCopy = document.createElement("span");
+      const title = document.createElement("span");
+      const artist = document.createElement("small");
+      songCopy.className = "music-builder-result-copy";
+      title.textContent = selectedItem.name;
+      artist.textContent = selectedItem.artist;
+      songCopy.append(title, artist);
+      listItem.append(songCopy, price);
+    } else {
+      const name = document.createElement("span");
+      name.textContent = selectedItem.name;
+      listItem.append(name, price);
+    }
     builderResultsLineup.append(listItem);
   });
 
-  const builderName = activeBuilderCategory === "Gym" ? "GYM BUILDER" : "FOOD BUILDER";
+  const builderName = `${activeBuilderCategory.toUpperCase()} BUILDER`;
   document.querySelector("#builder-results-type-label").textContent = builderName;
-  builderResultsTitle.textContent = activeBuilderCategory === "Gym" ? "Your training lineup." : "Your lineup.";
-  builderResultsLineup.setAttribute("aria-label", `Your five selected ${activeBuilderCategory === "Gym" ? "exercises" : "foods"}`);
+  builderResultsTitle.textContent = activeBuilderCategory === "Gym"
+    ? "Your training lineup."
+    : activeBuilderCategory === "Music" ? "Your five-song lineup."
+    : "Your lineup.";
+  document.querySelector("#results-to-builder-modes").textContent = `← ${activeBuilderCategory} modes`;
+  const resultItemName = activeBuilderCategory === "Gym" ? "exercises" : activeBuilderCategory === "Music" ? "songs" : "foods";
+  builderResultsLineup.setAttribute("aria-label", `Your five selected ${resultItemName}`);
   builderResultsSpent.textContent = `$${20 - builderBudgets[activeBuilderCategory]}`;
   builderResultsRemaining.textContent = `$${builderBudgets[activeBuilderCategory]}`;
   builderScreen.hidden = true;
@@ -1365,15 +1446,16 @@ function showBuilderResults() {
 }
 
 function selectBuilderItem(event) {
-  const foodButton = event.currentTarget;
-  const itemName = foodButton.dataset.name;
-  const itemPrice = Number(foodButton.dataset.price);
+  const optionButton = event.currentTarget;
+  const itemName = optionButton.dataset.name;
+  const itemArtist = optionButton.dataset.artist || "";
+  const itemPrice = Number(optionButton.dataset.price);
   const selection = builderSelections[activeBuilderCategory];
   const budget = builderBudgets[activeBuilderCategory];
   let selectedIndex = -1;
 
   for (let i = 0; i < selection.length; i++) {
-    if (selection[i].name === itemName && selection[i].price === itemPrice) {
+    if (selection[i].name === itemName && selection[i].artist === itemArtist && selection[i].price === itemPrice) {
       selectedIndex = i;
       break;
     }
@@ -1382,8 +1464,8 @@ function selectBuilderItem(event) {
   if (selectedIndex !== -1) {
     selection.splice(selectedIndex, 1);
     builderBudgets[activeBuilderCategory] += itemPrice;
-    foodButton.classList.remove("is-selected");
-    foodButton.setAttribute("aria-pressed", "false");
+    optionButton.classList.remove("is-selected");
+    optionButton.setAttribute("aria-pressed", "false");
     builderSelectionMessage.textContent = "";
     updateBuilderSummary();
     return;
@@ -1399,22 +1481,44 @@ function selectBuilderItem(event) {
     return;
   }
 
-  selection.push({ name: itemName, price: itemPrice });
+  const artwork = optionButton.querySelector(".music-builder-artwork");
+  selection.push({
+    name: itemName,
+    artist: itemArtist,
+    price: itemPrice,
+    artworkUrl100: artwork ? artwork.src : ""
+  });
   builderBudgets[activeBuilderCategory] -= itemPrice;
-  foodButton.classList.add("is-selected");
-  foodButton.setAttribute("aria-pressed", "true");
+  optionButton.classList.add("is-selected");
+  optionButton.setAttribute("aria-pressed", "true");
   builderSelectionMessage.textContent = "";
   updateBuilderSummary();
 }
 
 builderModeButton.addEventListener("click", () => {
-  if ((selectedCategory !== "Food" && selectedCategory !== "Gym") || builderModeButton.disabled) return;
+  if (!builderModeButton.disabled) {
+    activeBuilderCategory = selectedCategory;
+    modeSelectionScreen.hidden = true;
+    builderResultsScreen.hidden = true;
+    builderScreen.hidden = false;
+    document.querySelector("#back-to-builder-modes").textContent = `← ${selectedCategory} modes`;
 
-  modeSelectionScreen.hidden = true;
-  builderResultsScreen.hidden = true;
-  builderScreen.hidden = false;
-  buildBuilderBoard(selectedCategory);
-  window.scrollTo(0, 0);
+    if (selectedCategory === "Music" && builderBoards.Music.length === 0) {
+      musicBuilderGenreStep.hidden = false;
+      musicBuilderGenreChoices.hidden = false;
+      musicBuilderLoadingScreen.hidden = true;
+      musicBuilderStatus.hidden = true;
+      musicBuilderRetryButton.hidden = true;
+      builderBoardView.hidden = true;
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    musicBuilderGenreStep.hidden = true;
+    builderBoardView.hidden = false;
+    buildBuilderBoard(selectedCategory);
+    window.scrollTo(0, 0);
+  }
 });
 
 document.querySelector("#back-to-builder-modes").addEventListener("click", () => {
@@ -1424,6 +1528,10 @@ document.querySelector("#back-to-builder-modes").addEventListener("click", () =>
 finishBuilderDraftButton.addEventListener("click", showBuilderResults);
 
 document.querySelector("#try-builder-again").addEventListener("click", () => {
+  if (activeBuilderCategory === "Music") {
+    loadMusicBuilderBoard(musicBuilderGenre);
+    return;
+  }
   builderResultsScreen.hidden = true;
   builderScreen.hidden = false;
   buildBuilderBoard(activeBuilderCategory, true);
@@ -1434,11 +1542,138 @@ document.querySelector("#results-to-builder-modes").addEventListener("click", ()
   openModeSelection(activeBuilderCategory);
 });
 
+function shuffleBuilderSongs(songsToShuffle) {
+  const shuffledSongs = songsToShuffle.slice();
+  for (let i = shuffledSongs.length - 1; i > 0; i--) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+    [shuffledSongs[i], shuffledSongs[randomIndex]] = [shuffledSongs[randomIndex], shuffledSongs[i]];
+  }
+  return shuffledSongs;
+}
+
+async function getTwentyFiveBuilderSongs(genre, requestId) {
+  const songsToSearch = shuffleBuilderSongs(songPools[genre]);
+  const realSongs = [];
+  const usedSongKeys = [];
+  const usedTrackIds = [];
+  let searchFailed = false;
+
+  for (let startIndex = 0; startIndex < songsToSearch.length && realSongs.length < 25; startIndex += 5) {
+    if (requestId !== musicBuilderRequest) return [];
+    const batch = songsToSearch.slice(startIndex, startIndex + 5);
+    const results = await Promise.all(batch.map(async (song) => {
+      try {
+        return await findSongOnItunes(song, false);
+      } catch (error) {
+        searchFailed = true;
+        return null;
+      }
+    }));
+
+    results.forEach((song) => {
+      if (!song || realSongs.length >= 25) return;
+      const songKey = getSongKey({ title: song.trackName, artist: song.artistName });
+      if (usedSongKeys.includes(songKey)) return;
+      if (song.trackId && usedTrackIds.includes(song.trackId)) return;
+      usedSongKeys.push(songKey);
+      if (song.trackId) usedTrackIds.push(song.trackId);
+      realSongs.push(song);
+    });
+  }
+
+  if (requestId !== musicBuilderRequest) return [];
+  if (realSongs.length < 25) {
+    if (searchFailed) throw new Error("The music search had a problem. Choose the genre again to retry.");
+    throw new Error(`Only ${realSongs.length} matching songs were found. Choose another genre or try again.`);
+  }
+  return realSongs;
+}
+
+function makeMusicBuilderBoard(songsForBoard) {
+  const shuffledSongs = shuffleBuilderSongs(songsForBoard);
+  const board = [];
+  let songIndex = 0;
+  [5, 4, 3, 2, 1].forEach((price) => {
+    for (let i = 0; i < 5; i++) {
+      const song = shuffledSongs[songIndex];
+      board.push({
+        name: song.trackName,
+        artist: song.artistName,
+        trackName: song.trackName,
+        artistName: song.artistName,
+        artworkUrl100: song.artworkUrl100 || "",
+        price
+      });
+      songIndex += 1;
+    }
+  });
+  return board;
+}
+
+async function loadMusicBuilderBoard(genre) {
+  if (musicBuilderLoading) return;
+
+  musicBuilderLoading = true;
+  const requestId = ++musicBuilderRequest;
+  activeBuilderCategory = "Music";
+  musicBuilderGenre = genre;
+  builderScreen.hidden = false;
+  builderResultsScreen.hidden = true;
+  musicBuilderGenreStep.hidden = false;
+  musicBuilderGenreChoices.hidden = true;
+  musicBuilderLoadingScreen.hidden = false;
+  musicBuilderStatus.hidden = true;
+  musicBuilderRetryButton.hidden = true;
+  builderBoardView.hidden = true;
+  builderPriceBoard.replaceChildren();
+
+  try {
+    const songsForBoard = await getTwentyFiveBuilderSongs(genre, requestId);
+    if (requestId !== musicBuilderRequest) return;
+    musicBuilderLoading = false;
+    musicBuilderLoadingScreen.hidden = true;
+    builderBoards.Music = makeMusicBuilderBoard(songsForBoard);
+    builderSelections.Music = [];
+    builderBudgets.Music = 20;
+    builderBoardView.hidden = false;
+    musicBuilderGenreStep.hidden = true;
+    buildBuilderBoard("Music");
+    document.querySelector("#builder-type-label").textContent = `MUSIC BUILDER · ${genre.toUpperCase()}`;
+    document.querySelector("#back-to-builder-modes").textContent = "← Music modes";
+    window.scrollTo(0, 0);
+  } catch (error) {
+    if (requestId !== musicBuilderRequest) return;
+    musicBuilderLoading = false;
+    musicBuilderLoadingScreen.hidden = true;
+    musicBuilderGenreChoices.hidden = false;
+    musicBuilderStatus.textContent = error.message;
+    musicBuilderStatus.hidden = false;
+    musicBuilderRetryButton.hidden = false;
+  }
+}
+
+Object.keys(songPools).forEach((genre) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "mode-card music-builder-genre-card";
+  button.innerHTML = `<span class="mode-status">MUSIC GENRE</span><span class="mode-card-main"><strong></strong><span class="mode-arrow" aria-hidden="true">↗</span></span><span class="mode-description">Browse 25 songs</span>`;
+  button.querySelector(".mode-card-main strong").textContent = genre;
+  button.addEventListener("click", () => loadMusicBuilderBoard(genre));
+  musicBuilderGenres.append(button);
+});
+
+musicBuilderRetryButton.addEventListener("click", () => {
+  loadMusicBuilderBoard(musicBuilderGenre);
+});
+
 document.querySelector("#new-draft").addEventListener("click", () => {
   startDraft(players.map((player) => player.name));
 });
 
 function returnToClubHome() {
+  musicBuilderRequest += 1;
+  musicBuilderLoading = false;
+  musicBuilderLoadingScreen.hidden = true;
   requestNumber += 1;
   if (advanceTimer) clearTimeout(advanceTimer);
   saveDraft();
