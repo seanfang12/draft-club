@@ -938,7 +938,7 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
 .food-auction-name-fields input { width: 100%; border: 1px solid var(--club-line); border-radius: 0; padding: 13px 12px; background: #E6DCCE; color: var(--club-ink); font-family: var(--body); font-size: 15px; letter-spacing: 0; }
 .food-auction-name-fields input:focus { outline: 1px solid var(--club-accent); }
 .food-auction-screen .food-finish-button:disabled { background: #E6DCCE; }
-.food-auction-featured-food { margin-top: 30px; border: 1px solid var(--club-line); padding: clamp(28px, 5vw, 46px); background: #E6DCCE; font-family: var(--display); font-size: clamp(28px, 5vw, 48px); letter-spacing: -.035em; }
+.food-auction-featured-food { margin-top: 30px; border: 1px solid var(--club-line); padding: clamp(28px, 5vw, 46px); background: #E6DCCE; font-family: var(--display); font-size: clamp(28px, 5vw, 48px); letter-spacing: -.035em; overflow-wrap: anywhere; }
 .food-auction-bid-panel { max-width: 680px; border: 1px solid var(--club-line); padding: 20px clamp(18px, 3vw, 28px); background: #E6DCCE; }
 .food-auction-turn { margin: 0; color: var(--club-muted); font-size: 13px; }
 .food-auction-bid-amount { margin: 8px 0 0; color: var(--club-accent); font-family: var(--display); font-size: 56px; line-height: 1; }
@@ -958,7 +958,7 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
 .food-auction-players h2 { margin: 0 0 7px; font-family: var(--display); font-size: 22px; }
 .food-auction-players p { margin: 0; color: var(--club-muted); font-size: 12px; }
 .food-auction-players ol { display: grid; gap: 5px; margin: 14px 0 0; padding: 0; list-style: none; }
-.food-auction-players li { border-top: 1px solid var(--club-line); padding: 7px 0 2px; color: var(--club-ink); font-size: 12px; line-height: 1.45; }
+.food-auction-players li { border-top: 1px solid var(--club-line); padding: 7px 0 2px; color: var(--club-ink); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
 .food-auction-screen button:focus-visible { outline: 2px solid var(--club-accent); outline-offset: 3px; }
 .food-auction-results { padding: clamp(36px, 6vw, 64px) 0 8px; }
 .food-auction-results > h1 { margin: 0 0 30px; font-family: var(--display); font-size: clamp(40px, 5.5vw, 62px); letter-spacing: -.055em; line-height: 1; }

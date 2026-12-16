@@ -102,12 +102,12 @@
 
     <section class="food-auction-screen" id="food-auction-screen" aria-labelledby="food-auction-title" hidden>
       <div class="food-auction-topline">
-        <p class="food-builder-eyebrow">FOOD AUCTION</p>
+        <p class="food-builder-eyebrow" id="food-auction-label">FOOD AUCTION</p>
         <button class="back-categories" id="food-auction-home" type="button">← Homepage</button>
       </div>
       <div class="food-auction-content" id="food-auction-setup">
         <h1 id="food-auction-title">Set your table.</h1>
-        <p class="food-auction-description">Two players. $20 each. Five food slots.</p>
+        <p class="food-auction-description" id="food-auction-setup-description">Two players. $20 each. Five food slots.</p>
         <div class="food-auction-name-fields">
           <label for="food-player-one">PLAYER ONE<input id="food-player-one" type="text" maxlength="18" placeholder="Name" autocomplete="off"></label>
           <label for="food-player-two">PLAYER TWO<input id="food-player-two" type="text" maxlength="18" placeholder="Name" autocomplete="off"></label>
@@ -117,7 +117,7 @@
       <div id="food-auction-preview" hidden>
         <div class="food-auction-content">
           <h1 id="food-auction-round-title">First up.</h1>
-          <p class="food-auction-description"><span id="food-auction-progress">1 / 10</span> foods</p>
+          <p class="food-auction-description"><span id="food-auction-progress">1 / 10</span> <span id="food-auction-item-label">foods</span></p>
           <div class="food-auction-featured-food" id="food-auction-current-food"></div>
         </div>
         <div class="food-auction-bid-panel">
@@ -138,17 +138,17 @@
           <section class="food-auction-player" id="food-auction-board-one">
             <h2 id="food-auction-player-one">Player one</h2>
             <p id="food-auction-player-one-summary">$20 remaining · 0 / 5 foods</p>
-            <ol id="food-auction-player-one-lineup" aria-label="Player one's food lineup"></ol>
+            <ol id="food-auction-player-one-lineup" aria-label="Player one's lineup"></ol>
           </section>
           <section class="food-auction-player" id="food-auction-board-two">
             <h2 id="food-auction-player-two">Player two</h2>
             <p id="food-auction-player-two-summary">$20 remaining · 0 / 5 foods</p>
-            <ol id="food-auction-player-two-lineup" aria-label="Player two's food lineup"></ol>
+            <ol id="food-auction-player-two-lineup" aria-label="Player two's lineup"></ol>
           </section>
         </div>
       </div>
       <div class="food-auction-results" id="food-auction-results" aria-labelledby="food-auction-results-title" hidden>
-        <p class="food-builder-eyebrow">FOOD AUCTION</p>
+        <p class="food-builder-eyebrow" id="food-auction-results-label">FOOD AUCTION</p>
         <h1 id="food-auction-results-title">The final lineup.</h1>
         <div class="food-auction-result-players" id="food-auction-result-players"></div>
         <div class="food-auction-result-actions">

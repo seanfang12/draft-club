@@ -66,20 +66,21 @@ const copyStatus = document.querySelector("#copy-status");
 const savedGameKey = "auxDraftSavedGame";
 let selectedRoom = "";
 let selectedCategory = "";
+let activeCategoryAuction = "";
 const builderBoards = { Food: [], Gym: [] };
 const builderSelections = { Food: [], Gym: [] };
 const builderBudgets = { Food: 20, Gym: 20 };
 let activeBuilderCategory = "";
-let foodAuctionFoods = [];
-let foodAuctionPlayers = [];
-let foodAuctionCurrentIndex = 0;
-let foodAuctionCurrentBid = 0;
-let foodAuctionHighBidderIndex = null;
-let foodAuctionTurnIndex = 0;
-let foodAuctionOpeningPlayerIndex = 0;
-let foodAuctionOpeningPassCount = 0;
-let foodAuctionDeclined = [false, false];
-let foodAuctionComplete = false;
+let categoryAuctionItems = [];
+let categoryAuctionPlayers = [];
+let categoryAuctionCurrentIndex = 0;
+let categoryAuctionCurrentBid = 0;
+let categoryAuctionHighBidderIndex = null;
+let categoryAuctionTurnIndex = 0;
+let categoryAuctionOpeningPlayerIndex = 0;
+let categoryAuctionOpeningPassCount = 0;
+let categoryAuctionDeclined = [false, false];
+let categoryAuctionComplete = false;
 let players = [];
 let draftSongs = [];
 let previousGameSongKeys = [];
@@ -928,13 +929,15 @@ function openModeSelection(category) {
   modeCategoryName.textContent = category;
 
   const musicAuctionAvailable = category === "Music";
-  const foodAuctionAvailable = category === "Food";
+  const categoryAuctionAvailable = category === "Food" || category === "Gym";
   const builderAvailable = category === "Food" || category === "Gym";
-  auctionModeButton.disabled = !musicAuctionAvailable && !foodAuctionAvailable;
-  auctionModeStatus.textContent = musicAuctionAvailable || foodAuctionAvailable ? "AVAILABLE NOW" : "COMING SOON";
+  auctionModeButton.disabled = !musicAuctionAvailable && !categoryAuctionAvailable;
+  auctionModeStatus.textContent = musicAuctionAvailable || categoryAuctionAvailable ? "AVAILABLE NOW" : "COMING SOON";
   auctionModeDescription.textContent = musicAuctionAvailable
     ? "Choose a genre, then bid on songs."
-    : foodAuctionAvailable ? "Set up a two-player food auction." : `${category} drafts are coming soon.`;
+    : category === "Food" ? "Set up a two-player food auction."
+    : category === "Gym" ? "Set up a two-player exercise auction."
+    : `${category} drafts are coming soon.`;
   builderModeButton.disabled = !builderAvailable;
   builderModeStatus.textContent = builderAvailable ? "AVAILABLE NOW" : "COMING SOON";
   document.querySelector("#builder-mode .mode-arrow").textContent = builderAvailable ? "↗" : "—";
@@ -967,12 +970,20 @@ document.querySelector("#back-to-categories").addEventListener("click", () => {
 auctionModeButton.addEventListener("click", () => {
   if (auctionModeButton.disabled) return;
 
-  if (selectedCategory === "Food") {
+  if (selectedCategory === "Food" || selectedCategory === "Gym") {
+    activeCategoryAuction = selectedCategory;
     modeSelectionScreen.hidden = true;
     foodAuctionScreen.hidden = false;
     foodAuctionSetup.hidden = false;
     foodAuctionPreview.hidden = true;
     foodAuctionResults.hidden = true;
+    document.querySelector("#food-auction-label").textContent = `${activeCategoryAuction.toUpperCase()} AUCTION`;
+    document.querySelector("#food-auction-title").textContent = activeCategoryAuction === "Gym" ? "Set your lineup." : "Set your table.";
+    document.querySelector("#food-auction-setup-description").textContent = activeCategoryAuction === "Gym"
+      ? "Two players. $20 each. Five exercise slots."
+      : "Two players. $20 each. Five food slots.";
+    document.querySelector("#food-auction-item-label").textContent = activeCategoryAuction === "Gym" ? "exercises" : "foods";
+    document.querySelector("#food-auction-modes").textContent = `← ${activeCategoryAuction} modes`;
     window.scrollTo(0, 0);
     return;
   }
@@ -996,83 +1007,85 @@ function updateFoodAuctionStartButton() {
 foodAuctionPlayerOneInput.addEventListener("input", updateFoodAuctionStartButton);
 foodAuctionPlayerTwoInput.addEventListener("input", updateFoodAuctionStartButton);
 
-function chooseFoodAuctionFoods() {
-  const shuffledFoods = foods.slice();
+function chooseCategoryAuctionItems() {
+  const availableItems = activeCategoryAuction === "Gym" ? exercises : foods;
+  const shuffledItems = availableItems.slice();
 
-  for (let i = shuffledFoods.length - 1; i > 0; i--) {
+  for (let i = shuffledItems.length - 1; i > 0; i--) {
     const randomIndex = Math.floor(Math.random() * (i + 1));
-    [shuffledFoods[i], shuffledFoods[randomIndex]] = [shuffledFoods[randomIndex], shuffledFoods[i]];
+    [shuffledItems[i], shuffledItems[randomIndex]] = [shuffledItems[randomIndex], shuffledItems[i]];
   }
 
-  const uniqueFoods = [];
-  shuffledFoods.forEach((food) => {
-    if (!uniqueFoods.some((chosenFood) => chosenFood.name === food.name) && uniqueFoods.length < 10) {
-      uniqueFoods.push(food);
+  const uniqueItems = [];
+  shuffledItems.forEach((item) => {
+    if (!uniqueItems.some((chosenItem) => chosenItem.name === item.name) && uniqueItems.length < 10) {
+      uniqueItems.push(item);
     }
   });
-  return uniqueFoods;
+  return uniqueItems;
 }
 
-function startFoodAuctionRound() {
+function startCategoryAuctionRound() {
   if (!foodAuctionPlayerOneInput.value.trim() || !foodAuctionPlayerTwoInput.value.trim()) return;
-  foodAuctionFoods = chooseFoodAuctionFoods();
-  foodAuctionPlayers = [
-    { name: foodAuctionPlayerOneInput.value.trim(), budget: 20, foods: [] },
-    { name: foodAuctionPlayerTwoInput.value.trim(), budget: 20, foods: [] }
+  categoryAuctionItems = chooseCategoryAuctionItems();
+  categoryAuctionPlayers = [
+    { name: foodAuctionPlayerOneInput.value.trim(), budget: 20, items: [] },
+    { name: foodAuctionPlayerTwoInput.value.trim(), budget: 20, items: [] }
   ];
-  foodAuctionCurrentIndex = 0;
-  foodAuctionOpeningPlayerIndex = 0;
-  foodAuctionComplete = false;
+  categoryAuctionCurrentIndex = 0;
+  categoryAuctionOpeningPlayerIndex = 0;
+  categoryAuctionComplete = false;
   foodAuctionMessage.textContent = "";
   foodAuctionBidError.hidden = true;
-  renderFoodAuctionPlayers();
+  renderCategoryAuctionPlayers();
   foodAuctionSetup.hidden = true;
   foodAuctionPreview.hidden = false;
   foodAuctionResults.hidden = true;
-  beginFoodAuctionFood();
+  beginCategoryAuctionItem();
   window.scrollTo(0, 0);
 }
 
 foodAuctionStartButton.addEventListener("click", () => {
   if (foodAuctionStartButton.disabled) return;
-  startFoodAuctionRound();
+  startCategoryAuctionRound();
 });
 
-function getFoodAuctionMinimumBid() {
-  return foodAuctionCurrentBid === 0 ? 1 : foodAuctionCurrentBid + 1;
+function getCategoryAuctionMinimumBid() {
+  return categoryAuctionCurrentBid === 0 ? 1 : categoryAuctionCurrentBid + 1;
 }
 
-function getFoodAuctionMaximumBid(player) {
-  const emptySlotsAfterWinning = 5 - (player.foods.length + 1);
+function getCategoryAuctionMaximumBid(player) {
+  const emptySlotsAfterWinning = 5 - (player.items.length + 1);
   return player.budget - emptySlotsAfterWinning;
 }
 
-function canFoodAuctionPlayerBid(playerIndex) {
-  const player = foodAuctionPlayers[playerIndex];
+function canCategoryAuctionPlayerBid(playerIndex) {
+  const player = categoryAuctionPlayers[playerIndex];
   return Boolean(player)
-    && player.foods.length < 5
-    && !foodAuctionDeclined[playerIndex]
-    && getFoodAuctionMaximumBid(player) >= getFoodAuctionMinimumBid();
+    && player.items.length < 5
+    && !categoryAuctionDeclined[playerIndex]
+    && getCategoryAuctionMaximumBid(player) >= getCategoryAuctionMinimumBid();
 }
 
-function renderFoodAuctionPlayers() {
-  foodAuctionPlayers.forEach((player, playerIndex) => {
+function renderCategoryAuctionPlayers() {
+  categoryAuctionPlayers.forEach((player, playerIndex) => {
     const number = playerIndex === 0 ? "one" : "two";
     document.querySelector(`#food-auction-player-${number}`).textContent = player.name;
-    document.querySelector(`#food-auction-player-${number}-summary`).textContent = `$${player.budget} remaining · ${player.foods.length} / 5 foods`;
+    const itemLabel = activeCategoryAuction === "Gym" ? "exercises" : "foods";
+    document.querySelector(`#food-auction-player-${number}-summary`).textContent = `$${player.budget} remaining · ${player.items.length} / 5 ${itemLabel}`;
     const lineup = document.querySelector(`#food-auction-player-${number}-lineup`);
     lineup.replaceChildren();
 
-    player.foods.forEach((food, foodIndex) => {
+    player.items.forEach((auctionItem, itemIndex) => {
       const item = document.createElement("li");
-      item.textContent = `${foodIndex + 1}. ${food.name} · $${food.paid}`;
+      item.textContent = `${itemIndex + 1}. ${auctionItem.name} · $${auctionItem.paid}`;
       lineup.append(item);
     });
   });
 }
 
-function updateFoodAuctionTurn() {
-  if (foodAuctionComplete) {
+function updateCategoryAuctionTurn() {
+  if (categoryAuctionComplete) {
     document.querySelector("#food-auction-turn").textContent = "Auction complete";
     foodAuctionBidButton.disabled = true;
     foodAuctionPassButton.disabled = true;
@@ -1080,53 +1093,57 @@ function updateFoodAuctionTurn() {
     return;
   }
 
-  const player = foodAuctionPlayers[foodAuctionTurnIndex];
-  const minimumBid = getFoodAuctionMinimumBid();
+  const player = categoryAuctionPlayers[categoryAuctionTurnIndex];
+  const minimumBid = getCategoryAuctionMinimumBid();
   document.querySelector("#food-auction-turn").textContent = `${player.name}'s turn`;
-  document.querySelector("#food-auction-bid-amount").textContent = String(foodAuctionCurrentBid);
-  document.querySelector("#food-auction-bid-status").textContent = foodAuctionHighBidderIndex === null
+  document.querySelector("#food-auction-bid-amount").textContent = String(categoryAuctionCurrentBid);
+  document.querySelector("#food-auction-bid-status").textContent = categoryAuctionHighBidderIndex === null
     ? "No bids yet."
-    : `${foodAuctionPlayers[foodAuctionHighBidderIndex].name} is high at $${foodAuctionCurrentBid}.`;
-  foodAuctionPassButton.textContent = foodAuctionHighBidderIndex === null ? "Skip This Food" : "Let Them Have It";
+    : `${categoryAuctionPlayers[categoryAuctionHighBidderIndex].name} is high at $${categoryAuctionCurrentBid}.`;
+  const itemLabel = activeCategoryAuction === "Gym" ? "Exercise" : "Food";
+  foodAuctionPassButton.textContent = categoryAuctionHighBidderIndex === null ? `Skip This ${itemLabel}` : "Let Them Have It";
   foodAuctionBidInput.min = String(minimumBid);
-  foodAuctionBidInput.max = String(getFoodAuctionMaximumBid(player));
+  foodAuctionBidInput.max = String(getCategoryAuctionMaximumBid(player));
   foodAuctionBidInput.value = String(minimumBid);
   foodAuctionBidInput.disabled = false;
   foodAuctionPassButton.disabled = false;
-  foodAuctionBidButton.disabled = !canFoodAuctionPlayerBid(foodAuctionTurnIndex);
+  foodAuctionBidButton.disabled = !canCategoryAuctionPlayerBid(categoryAuctionTurnIndex);
   foodAuctionBidError.hidden = true;
 }
 
-function beginFoodAuctionFood() {
-  if (foodAuctionCurrentIndex >= foodAuctionFoods.length) {
-    foodAuctionComplete = true;
+function beginCategoryAuctionItem() {
+  if (categoryAuctionCurrentIndex >= categoryAuctionItems.length) {
+    categoryAuctionComplete = true;
     document.querySelector("#food-auction-progress").textContent = "10 / 10";
-    foodAuctionMessage.textContent = "All ten foods have been auctioned.";
-    showFoodAuctionResults();
+    const itemLabel = activeCategoryAuction === "Gym" ? "exercises" : "foods";
+    foodAuctionMessage.textContent = `All ten ${itemLabel} have been auctioned.`;
+    showCategoryAuctionResults();
     return;
   }
 
-  foodAuctionCurrentBid = 0;
-  foodAuctionHighBidderIndex = null;
-  foodAuctionOpeningPassCount = 0;
-  foodAuctionDeclined = [false, false];
-  foodAuctionTurnIndex = foodAuctionOpeningPlayerIndex;
-  document.querySelector("#food-auction-progress").textContent = `${foodAuctionCurrentIndex + 1} / 10`;
-  document.querySelector("#food-auction-current-food").textContent = foodAuctionFoods[foodAuctionCurrentIndex].name;
+  categoryAuctionCurrentBid = 0;
+  categoryAuctionHighBidderIndex = null;
+  categoryAuctionOpeningPassCount = 0;
+  categoryAuctionDeclined = [false, false];
+  categoryAuctionTurnIndex = categoryAuctionOpeningPlayerIndex;
+  document.querySelector("#food-auction-progress").textContent = `${categoryAuctionCurrentIndex + 1} / 10`;
+  document.querySelector("#food-auction-current-food").textContent = categoryAuctionItems[categoryAuctionCurrentIndex].name;
   foodAuctionBidInput.disabled = false;
   foodAuctionPassButton.disabled = false;
 
-  if (foodAuctionPlayers[0].foods.length === 5) {
-    awardFoodAuctionItem(1, 1, `${foodAuctionPlayers[0].name} has a full lineup. ${foodAuctionPlayers[1].name} gets this food for $1.`);
-  } else if (foodAuctionPlayers[1].foods.length === 5) {
-    awardFoodAuctionItem(0, 1, `${foodAuctionPlayers[1].name} has a full lineup. ${foodAuctionPlayers[0].name} gets this food for $1.`);
+  if (categoryAuctionPlayers[0].items.length === 5) {
+    const itemLabel = activeCategoryAuction === "Gym" ? "exercise" : "food";
+    awardCategoryAuctionItem(1, 1, `${categoryAuctionPlayers[0].name} has a full lineup. ${categoryAuctionPlayers[1].name} gets this ${itemLabel} for $1.`);
+  } else if (categoryAuctionPlayers[1].items.length === 5) {
+    const itemLabel = activeCategoryAuction === "Gym" ? "exercise" : "food";
+    awardCategoryAuctionItem(0, 1, `${categoryAuctionPlayers[1].name} has a full lineup. ${categoryAuctionPlayers[0].name} gets this ${itemLabel} for $1.`);
   } else {
-    updateFoodAuctionTurn();
+    updateCategoryAuctionTurn();
   }
 }
 
-function showFoodAuctionResults() {
-  foodAuctionComplete = true;
+function showCategoryAuctionResults() {
+  categoryAuctionComplete = true;
   foodAuctionBidButton.disabled = true;
   foodAuctionPassButton.disabled = true;
   foodAuctionBidInput.disabled = true;
@@ -1134,25 +1151,26 @@ function showFoodAuctionResults() {
   foodAuctionResults.hidden = false;
   foodAuctionResultPlayers.replaceChildren();
 
-  foodAuctionPlayers.forEach((player, playerIndex) => {
+  categoryAuctionPlayers.forEach((player, playerIndex) => {
     const panel = document.createElement("section");
     panel.className = "food-auction-result-player";
     const heading = document.createElement("h2");
     heading.textContent = player.name;
     const totals = document.createElement("p");
     totals.className = "food-auction-result-totals";
-    totals.textContent = `${player.foods.length} / 5 foods · Spent $${20 - player.budget} · $${player.budget} remaining`;
+    const itemLabel = activeCategoryAuction === "Gym" ? "exercises" : "foods";
+    totals.textContent = `${player.items.length} / 5 ${itemLabel} · Spent $${20 - player.budget} · $${player.budget} remaining`;
     const lineup = document.createElement("ol");
-    lineup.setAttribute("aria-label", `${player.name}'s selected foods`);
+    lineup.setAttribute("aria-label", `${player.name}'s selected ${itemLabel}`);
 
-    player.foods.forEach((food, foodIndex) => {
+    player.items.forEach((auctionItem, itemIndex) => {
       const item = document.createElement("li");
       const number = document.createElement("span");
       const name = document.createElement("strong");
       const paid = document.createElement("span");
-      number.textContent = String(foodIndex + 1).padStart(2, "0");
-      name.textContent = food.name;
-      paid.textContent = `$${food.paid}`;
+      number.textContent = String(itemIndex + 1).padStart(2, "0");
+      name.textContent = auctionItem.name;
+      paid.textContent = `$${auctionItem.paid}`;
       item.append(number, name, paid);
       lineup.append(item);
     });
@@ -1161,87 +1179,95 @@ function showFoodAuctionResults() {
     foodAuctionResultPlayers.append(panel);
   });
 
+  document.querySelector("#food-auction-results-label").textContent = `${activeCategoryAuction.toUpperCase()} AUCTION`;
+  document.querySelector("#food-auction-results-title").textContent = activeCategoryAuction === "Gym"
+    ? "The final exercise lineup."
+    : "The final food lineup.";
+
   window.scrollTo(0, 0);
 }
 
-function awardFoodAuctionItem(winnerIndex, amount, message) {
-  if (foodAuctionComplete) return;
-  const winner = foodAuctionPlayers[winnerIndex];
-  const food = foodAuctionFoods[foodAuctionCurrentIndex];
-  if (!winner || winner.foods.length >= 5 || winner.budget < amount) return;
+function awardCategoryAuctionItem(winnerIndex, amount, message) {
+  if (categoryAuctionComplete) return;
+  const winner = categoryAuctionPlayers[winnerIndex];
+  const auctionItem = categoryAuctionItems[categoryAuctionCurrentIndex];
+  if (!winner || winner.items.length >= 5 || winner.budget < amount) return;
 
   winner.budget -= amount;
-  winner.foods.push({ name: food.name, paid: amount });
-  foodAuctionMessage.textContent = message || `${winner.name} wins ${food.name} for $${amount}.`;
-  renderFoodAuctionPlayers();
-  foodAuctionCurrentIndex += 1;
-  foodAuctionOpeningPlayerIndex = 1 - foodAuctionOpeningPlayerIndex;
-  beginFoodAuctionFood();
+  winner.items.push({ name: auctionItem.name, paid: amount });
+  const itemLabel = activeCategoryAuction === "Gym" ? "exercise" : "food";
+  foodAuctionMessage.textContent = message || `${winner.name} wins this ${itemLabel} for $${amount}.`;
+  renderCategoryAuctionPlayers();
+  categoryAuctionCurrentIndex += 1;
+  categoryAuctionOpeningPlayerIndex = 1 - categoryAuctionOpeningPlayerIndex;
+  beginCategoryAuctionItem();
 }
 
-function placeFoodAuctionBid() {
-  if (foodAuctionComplete || !canFoodAuctionPlayerBid(foodAuctionTurnIndex)) return;
+function placeCategoryAuctionBid() {
+  if (categoryAuctionComplete || !canCategoryAuctionPlayerBid(categoryAuctionTurnIndex)) return;
 
   const enteredBid = foodAuctionBidInput.value.trim();
   const amount = Number(enteredBid);
-  const minimumBid = getFoodAuctionMinimumBid();
-  const maximumBid = getFoodAuctionMaximumBid(foodAuctionPlayers[foodAuctionTurnIndex]);
+  const minimumBid = getCategoryAuctionMinimumBid();
+  const maximumBid = getCategoryAuctionMaximumBid(categoryAuctionPlayers[categoryAuctionTurnIndex]);
   if (!/^\d+$/.test(enteredBid) || !Number.isSafeInteger(amount) || amount < minimumBid) {
     foodAuctionBidError.textContent = `Enter a whole-dollar bid of at least $${minimumBid}.`;
     foodAuctionBidError.hidden = false;
     return;
   }
   if (amount > maximumBid) {
-    foodAuctionBidError.textContent = `Your highest allowed bid is $${maximumBid}. Keep $${5 - (foodAuctionPlayers[foodAuctionTurnIndex].foods.length + 1)} for open slots.`;
+    const itemLabel = activeCategoryAuction === "Gym" ? "exercise" : "food";
+    foodAuctionBidError.textContent = `Your highest allowed bid is $${maximumBid}. Keep $${5 - (categoryAuctionPlayers[categoryAuctionTurnIndex].items.length + 1)} for remaining ${itemLabel} slots.`;
     foodAuctionBidError.hidden = false;
     return;
   }
 
-  foodAuctionCurrentBid = amount;
-  foodAuctionHighBidderIndex = foodAuctionTurnIndex;
-  foodAuctionTurnIndex = 1 - foodAuctionTurnIndex;
-  foodAuctionOpeningPassCount = 0;
+  categoryAuctionCurrentBid = amount;
+  categoryAuctionHighBidderIndex = categoryAuctionTurnIndex;
+  categoryAuctionTurnIndex = 1 - categoryAuctionTurnIndex;
+  categoryAuctionOpeningPassCount = 0;
   foodAuctionBidError.hidden = true;
 
-  if (foodAuctionDeclined[foodAuctionTurnIndex]) {
-    awardFoodAuctionItem(foodAuctionHighBidderIndex, foodAuctionCurrentBid);
+  if (categoryAuctionDeclined[categoryAuctionTurnIndex]) {
+    awardCategoryAuctionItem(categoryAuctionHighBidderIndex, categoryAuctionCurrentBid);
   } else {
-    updateFoodAuctionTurn();
+    updateCategoryAuctionTurn();
   }
 }
 
-function passOnFoodAuctionItem() {
-  if (foodAuctionComplete) return;
+function passOnCategoryAuctionItem() {
+  if (categoryAuctionComplete) return;
 
-  if (foodAuctionHighBidderIndex !== null) {
-    foodAuctionDeclined[foodAuctionTurnIndex] = true;
-    awardFoodAuctionItem(foodAuctionHighBidderIndex, foodAuctionCurrentBid);
+  if (categoryAuctionHighBidderIndex !== null) {
+    categoryAuctionDeclined[categoryAuctionTurnIndex] = true;
+    awardCategoryAuctionItem(categoryAuctionHighBidderIndex, categoryAuctionCurrentBid);
     return;
   }
 
-  foodAuctionDeclined[foodAuctionTurnIndex] = true;
-  if (foodAuctionOpeningPassCount === 0) {
-    foodAuctionOpeningPassCount = 1;
-    foodAuctionTurnIndex = 1 - foodAuctionTurnIndex;
-    updateFoodAuctionTurn();
+  categoryAuctionDeclined[categoryAuctionTurnIndex] = true;
+  if (categoryAuctionOpeningPassCount === 0) {
+    categoryAuctionOpeningPassCount = 1;
+    categoryAuctionTurnIndex = 1 - categoryAuctionTurnIndex;
+    updateCategoryAuctionTurn();
     return;
   }
 
-  const preferredWinner = foodAuctionOpeningPlayerIndex;
-  const winnerIndex = foodAuctionPlayers[preferredWinner].foods.length < 5 ? preferredWinner : 1 - preferredWinner;
-  const winner = foodAuctionPlayers[winnerIndex];
-  awardFoodAuctionItem(winnerIndex, 1, `Both skipped. ${winner.name} gets this food for $1.`);
+  const preferredWinner = categoryAuctionOpeningPlayerIndex;
+  const winnerIndex = categoryAuctionPlayers[preferredWinner].items.length < 5 ? preferredWinner : 1 - preferredWinner;
+  const winner = categoryAuctionPlayers[winnerIndex];
+  const itemLabel = activeCategoryAuction === "Gym" ? "exercise" : "food";
+  awardCategoryAuctionItem(winnerIndex, 1, `Both skipped. ${winner.name} gets this ${itemLabel} for $1.`);
 }
 
-foodAuctionBidButton.addEventListener("click", placeFoodAuctionBid);
+foodAuctionBidButton.addEventListener("click", placeCategoryAuctionBid);
 foodAuctionBidInput.addEventListener("input", () => {
   foodAuctionBidError.hidden = true;
 });
-foodAuctionPassButton.addEventListener("click", passOnFoodAuctionItem);
+foodAuctionPassButton.addEventListener("click", passOnCategoryAuctionItem);
 
-document.querySelector("#food-auction-modes").addEventListener("click", () => openModeSelection("Food"));
+document.querySelector("#food-auction-modes").addEventListener("click", () => openModeSelection(activeCategoryAuction));
 document.querySelector("#food-auction-home").addEventListener("click", returnToClubHome);
-document.querySelector("#food-auction-play-again").addEventListener("click", startFoodAuctionRound);
+document.querySelector("#food-auction-play-again").addEventListener("click", startCategoryAuctionRound);
 
 function pickFiveBuilderItems(price, category) {
   const availableItems = category === "Gym" ? exercises : foods;
