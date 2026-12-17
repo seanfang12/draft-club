@@ -2016,13 +2016,8 @@ builderModeButton.addEventListener("click", () => {
     builderScreen.hidden = false;
     document.querySelector("#back-to-builder-modes").textContent = `← ${selectedCategory} modes`;
 
-    if (selectedCategory === "Music" && builderBoards.Music.length === 0) {
-      musicBuilderGenreStep.hidden = false;
-      musicBuilderGenreChoices.hidden = false;
-      musicBuilderLoadingScreen.hidden = true;
-      musicBuilderStatus.hidden = true;
-      musicBuilderRetryButton.hidden = true;
-      builderBoardView.hidden = true;
+    if (selectedCategory === "Music") {
+      loadMusicBuilderBoard("All Genres");
       window.scrollTo(0, 0);
       return;
     }
@@ -2096,8 +2091,8 @@ async function getTwentyFiveBuilderSongs(genre, requestId) {
 
   if (requestId !== musicBuilderRequest) return [];
   if (realSongs.length < 25) {
-    if (searchFailed) throw new Error("The music search had a problem. Choose the genre again to retry.");
-    throw new Error(`Only ${realSongs.length} matching songs were found. Choose another genre or try again.`);
+    if (searchFailed) throw new Error("The music search had a problem. Please try again.");
+    throw new Error(`Only ${realSongs.length} matching songs were found. Please try again.`);
   }
   return realSongs;
 }
@@ -2130,6 +2125,7 @@ async function loadMusicBuilderBoard(genre) {
   const requestId = ++musicBuilderRequest;
   activeBuilderCategory = "Music";
   musicBuilderGenre = genre;
+  document.querySelector("#back-to-builder-modes").textContent = "← Music modes";
   builderScreen.hidden = false;
   builderResultsScreen.hidden = true;
   musicBuilderGenreStep.hidden = false;
@@ -2158,7 +2154,7 @@ async function loadMusicBuilderBoard(genre) {
     if (requestId !== musicBuilderRequest) return;
     musicBuilderLoading = false;
     musicBuilderLoadingScreen.hidden = true;
-    musicBuilderGenreChoices.hidden = false;
+    musicBuilderGenreChoices.hidden = true;
     musicBuilderStatus.textContent = error.message;
     musicBuilderStatus.hidden = false;
     musicBuilderRetryButton.hidden = false;
