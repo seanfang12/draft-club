@@ -1096,3 +1096,17 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
   .food-price-board { grid-template-columns: 1fr; }
   .food-price-tier li { min-height: 0; }
 }
+
+/* Music Builder: hide empty album artwork */
+#builder-screen .builder-song-art:empty,
+#builder-screen .song-artwork:empty,
+#builder-screen .builder-artwork:empty {
+  display: none;
+}
+
+
+/* Hide empty Music Builder album artwork */
+.music-builder-artwork-placeholder {
+  display: none !important;
+}
+
