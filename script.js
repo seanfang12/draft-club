@@ -7,7 +7,9 @@ const homeScreen = document.querySelector(".hero");
 const roomsScreen = document.querySelector(".rooms-section");
 const clubHomeScreen = document.querySelector("#club-home");
 const modeSelectionScreen = document.querySelector("#mode-selection");
+const blindRankingScreen = document.querySelector("#blind-ranking-screen");
 const gymFocusScreen = document.querySelector("#gym-focus-screen");
+const foodTypeScreen = document.querySelector("#food-type-screen");
 const builderScreen = document.querySelector("#builder-screen");
 const builderBoardView = document.querySelector("#builder-board-view");
 const musicBuilderGenreStep = document.querySelector("#music-builder-genre-step");
@@ -27,6 +29,20 @@ const builderResultsTitle = document.querySelector("#builder-results-title");
 const builderResultsTypeLabel = document.querySelector("#builder-results-type-label");
 const builderResultsSpent = document.querySelector("#builder-results-spent");
 const builderResultsRemaining = document.querySelector("#builder-results-remaining");
+const blindRankingPlayView = document.querySelector("#blind-ranking-play-view");
+const blindRankingResultsView = document.querySelector("#blind-ranking-results-view");
+const blindRankingMusicGenreStep = document.querySelector("#blind-ranking-music-genre-step");
+const blindRankingMusicGenreChoices = document.querySelector("#blind-ranking-music-genre-choices");
+const blindRankingMusicGenres = document.querySelector("#blind-ranking-music-genres");
+const blindRankingMusicLoading = document.querySelector("#blind-ranking-music-loading");
+const blindRankingMusicStatus = document.querySelector("#blind-ranking-music-status");
+const blindRankingMusicRetry = document.querySelector("#blind-ranking-music-retry");
+const blindRankingItemName = document.querySelector("#blind-ranking-item-name");
+const blindRankingProgress = document.querySelector("#blind-ranking-progress");
+const blindRankingSlots = document.querySelector("#blind-ranking-slots");
+const blindRankingResults = document.querySelector("#blind-ranking-results");
+const blindRankingArtist = document.querySelector("#blind-ranking-artist");
+const blindRankingArtwork = document.querySelector("#blind-ranking-artwork");
 const foodAuctionScreen = document.querySelector("#food-auction-screen");
 const foodAuctionSetup = document.querySelector("#food-auction-setup");
 const foodAuctionPreview = document.querySelector("#food-auction-preview");
@@ -46,6 +62,7 @@ const auctionModeButton = document.querySelector("#auction-mode");
 const auctionModeStatus = document.querySelector("#auction-mode-status");
 const auctionModeDescription = document.querySelector("#auction-mode-description");
 const builderModeButton = document.querySelector("#builder-mode");
+const blindRankingModeButton = document.querySelector("#blind-ranking-mode");
 const builderModeStatus = document.querySelector("#builder-mode-status");
 const gameView = document.querySelector("#game-view");
 const resultsScreen = document.querySelector("#results-screen");
@@ -78,6 +95,15 @@ let activeCategoryAuction = "";
 let activeGymFocus = "";
 let builderBoardFocus = "";
 let pendingGymMode = "";
+let activeFoodType = "all";
+let builderBoardFoodType = "";
+let pendingFoodMode = "";
+let blindRankingItems = [];
+let blindRankingAssignments = [];
+let blindRankingCurrentIndex = 0;
+let blindRankingCategory = "";
+let blindRankingGymFocus = "";
+let blindRankingGenre = "";
 const builderBoards = { Food: [], Gym: [], Music: [] };
 const builderSelections = { Food: [], Gym: [], Music: [] };
 const builderBudgets = { Food: 20, Gym: 20, Music: 20 };
@@ -944,6 +970,13 @@ function openModeSelection(category) {
   musicBuilderLoadingScreen.hidden = true;
   selectedCategory = category;
   modeCategoryName.textContent = category;
+  const blindRankingAvailable = category === "Food" || category === "Gym" || category === "Music";
+  blindRankingModeButton.hidden = !blindRankingAvailable;
+  document.querySelector("#mode-selection .mode-grid").classList.toggle("has-blind-ranking", blindRankingAvailable);
+  document.querySelector("#blind-ranking-mode-description").textContent = category === "Gym"
+    ? "Choose a workout focus, then rank five exercises."
+    : category === "Music" ? "Choose a genre, then rank five songs."
+    : "Rank five foods without seeing what comes next.";
 
   const musicAuctionAvailable = category === "Music";
   const categoryAuctionAvailable = category === "Food" || category === "Gym";
@@ -966,7 +999,9 @@ function openModeSelection(category) {
 
   clubHomeScreen.hidden = true;
   modeSelectionScreen.hidden = false;
+  blindRankingScreen.hidden = true;
   gymFocusScreen.hidden = true;
+  foodTypeScreen.hidden = true;
   builderScreen.hidden = true;
   builderResultsScreen.hidden = true;
   foodAuctionScreen.hidden = true;
@@ -985,7 +1020,9 @@ document.querySelector("#back-to-categories").addEventListener("click", () => {
   musicBuilderLoading = false;
   musicBuilderLoadingScreen.hidden = true;
   modeSelectionScreen.hidden = true;
+  blindRankingScreen.hidden = true;
   gymFocusScreen.hidden = true;
+  foodTypeScreen.hidden = true;
   clubHomeScreen.hidden = false;
   window.scrollTo(0, 0);
 });
@@ -993,29 +1030,20 @@ document.querySelector("#back-to-categories").addEventListener("click", () => {
 auctionModeButton.addEventListener("click", () => {
   if (auctionModeButton.disabled) return;
 
+  if (selectedCategory === "Food") {
+    pendingFoodMode = "Auction";
+    document.querySelector("#food-type-description").textContent = "Choose a food category for this auction.";
+    modeSelectionScreen.hidden = true;
+    foodTypeScreen.hidden = false;
+    window.scrollTo(0, 0);
+    return;
+  }
+
   if (selectedCategory === "Gym") {
     pendingGymMode = "Auction";
     document.querySelector("#gym-focus-description").textContent = "Choose a focus for this auction.";
     modeSelectionScreen.hidden = true;
     gymFocusScreen.hidden = false;
-    window.scrollTo(0, 0);
-    return;
-  }
-
-  if (selectedCategory === "Food") {
-    activeCategoryAuction = selectedCategory;
-    modeSelectionScreen.hidden = true;
-    foodAuctionScreen.hidden = false;
-    foodAuctionSetup.hidden = false;
-    foodAuctionPreview.hidden = true;
-    foodAuctionResults.hidden = true;
-    document.querySelector("#food-auction-label").textContent = `${activeCategoryAuction.toUpperCase()} AUCTION`;
-    document.querySelector("#food-auction-title").textContent = activeCategoryAuction === "Gym" ? "Set your lineup." : "Set your table.";
-    document.querySelector("#food-auction-setup-description").textContent = activeCategoryAuction === "Gym"
-      ? "Two players. $20 each. Five exercise slots."
-      : "Two players. $20 each. Five food slots.";
-    document.querySelector("#food-auction-item-label").textContent = activeCategoryAuction === "Gym" ? "exercises" : "foods";
-    document.querySelector("#food-auction-modes").textContent = `← ${activeCategoryAuction} modes`;
     window.scrollTo(0, 0);
     return;
   }
@@ -1033,10 +1061,388 @@ auctionModeButton.addEventListener("click", () => {
 
 document.querySelector("#back-to-gym-modes").addEventListener("click", () => openModeSelection("Gym"));
 
+blindRankingModeButton.addEventListener("click", () => {
+  if (selectedCategory === "Food") {
+    startFoodBlindRanking();
+  } else if (selectedCategory === "Gym") {
+    pendingGymMode = "Blind Ranking";
+    document.querySelector("#gym-focus-description").textContent = "Choose a focus for your ranking.";
+    modeSelectionScreen.hidden = true;
+    gymFocusScreen.hidden = false;
+    window.scrollTo(0, 0);
+  } else if (selectedCategory === "Music") {
+    showBlindRankingMusicGenres();
+  }
+});
+
+document.querySelector("#blind-ranking-modes").addEventListener("click", () => openModeSelection(blindRankingCategory));
+document.querySelector("#blind-ranking-home").addEventListener("click", returnToClubHome);
+document.querySelector("#blind-ranking-play-again").addEventListener("click", playAgainBlindRanking);
+blindRankingMusicRetry.addEventListener("click", () => loadMusicBlindRanking(blindRankingGenre));
+
+document.querySelector("#back-to-food-modes").addEventListener("click", () => openModeSelection("Food"));
+
+document.querySelectorAll("[data-food-type]").forEach((button) => {
+  button.addEventListener("click", () => {
+    activeFoodType = button.dataset.foodType;
+    foodTypeScreen.hidden = true;
+
+    if (pendingFoodMode === "Builder") {
+      builderScreen.hidden = false;
+      builderResultsScreen.hidden = true;
+      document.querySelector("#back-to-builder-modes").textContent = "← Food modes";
+      buildBuilderBoard("Food", builderBoardFoodType !== activeFoodType);
+      builderBoardFoodType = activeFoodType;
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    activeCategoryAuction = "Food";
+    foodAuctionScreen.hidden = false;
+    foodAuctionSetup.hidden = false;
+    foodAuctionPreview.hidden = true;
+    foodAuctionResults.hidden = true;
+    foodAuctionMessage.textContent = "";
+    document.querySelector("#food-auction-label").textContent = getFoodAuctionLabel();
+    document.querySelector("#food-auction-title").textContent = "Set your table.";
+    document.querySelector("#food-auction-setup-description").textContent = "Two players. $20 each. Five food slots.";
+    document.querySelector("#food-auction-item-label").textContent = "foods";
+    document.querySelector("#food-auction-modes").textContent = "← Food modes";
+    window.scrollTo(0, 0);
+  });
+});
+
+function getFoodTypeName() {
+  if (activeFoodType === "meal") return "Meals";
+  if (activeFoodType === "snack") return "Snacks & Sides";
+  return "Everything";
+}
+
+function getFoodsForActiveType() {
+  if (activeFoodType === "all") return foods;
+  return foods.filter((food) => food.type === activeFoodType);
+}
+
+function getFoodAuctionLabel() {
+  return `FOOD AUCTION · ${getFoodTypeName().toUpperCase()}`;
+}
+
+function startFoodBlindRanking() {
+  startBlindRankingRound(chooseFiveUniqueItems(foods), "Food");
+}
+
+function startGymBlindRanking() {
+  blindRankingGymFocus = activeGymFocus;
+  startBlindRankingRound(chooseFiveUniqueItems(getGymExercisesForFocus()), "Gym");
+}
+
+function chooseFiveUniqueItems(items) {
+  const chosenItems = [];
+  shuffleItems(items).forEach((item) => {
+    const itemName = item.name || item.trackName;
+    if (!chosenItems.some((chosenItem) => (chosenItem.name || chosenItem.trackName) === itemName)
+      && chosenItems.length < 5) {
+      chosenItems.push(item);
+    }
+  });
+  return chosenItems;
+}
+
+function startBlindRankingRound(items, category) {
+  blindRankingCategory = category;
+  blindRankingItems = items.map((item) => ({
+    name: item.name || item.trackName,
+    artist: item.artist || item.artistName || "",
+    artworkUrl100: item.artworkUrl100 || ""
+  }));
+  blindRankingAssignments = [null, null, null, null, null];
+  blindRankingCurrentIndex = 0;
+  blindRankingMusicGenreStep.hidden = true;
+  blindRankingPlayView.hidden = false;
+  blindRankingResultsView.hidden = true;
+  modeSelectionScreen.hidden = true;
+  blindRankingScreen.hidden = false;
+  document.querySelector("#blind-ranking-modes").textContent = `← ${category} modes`;
+  document.querySelector("#blind-ranking-category-label").textContent = getBlindRankingLabel();
+  document.querySelector("#blind-ranking-play-label").textContent = getBlindRankingLabel();
+  document.querySelector("#blind-ranking-results-label").textContent = getBlindRankingResultsLabel();
+  blindRankingResults.classList.toggle("is-music-ranking", category === "Music");
+  document.querySelector("#blind-ranking-results").setAttribute("aria-label", `${category} items ranked from best to worst`);
+  document.querySelector("#blind-ranking-item-label").textContent = category === "Gym" ? "NEXT EXERCISE" : category === "Music" ? "NEXT SONG" : "NEXT FOOD";
+  renderBlindRankingRound();
+  window.scrollTo(0, 0);
+}
+
+function getBlindRankingLabel() {
+  if (blindRankingCategory === "Gym") return `GYM · ${getGymFocusName().toUpperCase()} · BLIND RANKING`;
+  if (blindRankingCategory === "Music") return `MUSIC · ${blindRankingGenre.toUpperCase()} · BLIND RANKING`;
+  return "FOOD · BLIND RANKING";
+}
+
+function getBlindRankingResultsLabel() {
+  if (blindRankingCategory === "Gym") return `YOUR ${getGymFocusName().toUpperCase()} RANKING`;
+  if (blindRankingCategory === "Music") return `YOUR ${blindRankingGenre.toUpperCase()} SONG RANKING`;
+  return "YOUR FOOD RANKING";
+}
+
+function getBlindRankingItemName() {
+  if (blindRankingCategory === "Gym") return "exercise";
+  if (blindRankingCategory === "Music") return "song";
+  return "food";
+}
+
+function playAgainBlindRanking() {
+  if (blindRankingCategory === "Music") {
+    loadMusicBlindRanking(blindRankingGenre);
+  } else if (blindRankingCategory === "Gym") {
+    activeGymFocus = blindRankingGymFocus;
+    startGymBlindRanking();
+  } else {
+    startFoodBlindRanking();
+  }
+}
+
+function renderBlindRankingRound() {
+  if (blindRankingCurrentIndex === blindRankingItems.length) {
+    showBlindRankingResults();
+    return;
+  }
+
+  blindRankingProgress.textContent = `${blindRankingCurrentIndex + 1} / 5`;
+  const currentItem = blindRankingItems[blindRankingCurrentIndex];
+  blindRankingItemName.textContent = currentItem.name;
+  blindRankingArtist.textContent = currentItem.artist;
+  blindRankingArtist.hidden = !currentItem.artist;
+  blindRankingArtwork.hidden = !currentItem.artworkUrl100;
+  blindRankingArtwork.removeAttribute("src");
+  if (currentItem.artworkUrl100) {
+    blindRankingArtwork.src = currentItem.artworkUrl100;
+    blindRankingArtwork.onerror = () => { blindRankingArtwork.hidden = true; };
+  }
+  blindRankingSlots.replaceChildren();
+
+  blindRankingAssignments.forEach((assignedItem, rankIndex) => {
+    const rank = rankIndex + 1;
+    const slot = document.createElement("button");
+    slot.type = "button";
+    slot.className = "blind-ranking-slot";
+    slot.disabled = Boolean(assignedItem);
+    slot.setAttribute("aria-label", assignedItem ? `Rank ${rank}: ${assignedItem.name}` : `Assign current ${getBlindRankingItemName()} to rank ${rank}`);
+
+    const rankNumber = document.createElement("span");
+    rankNumber.className = "blind-ranking-slot-number";
+    rankNumber.textContent = `0${rank}`;
+    const rankName = document.createElement("span");
+    rankName.className = "blind-ranking-slot-name";
+    rankName.textContent = rank === 1 ? "Best" : rank === 5 ? "Worst" : `Rank ${rank}`;
+    const assignedName = document.createElement("strong");
+    assignedName.textContent = assignedItem ? assignedItem.name : "Available";
+    slot.append(rankNumber, rankName, assignedName);
+    if (assignedItem && assignedItem.artist) {
+      const assignedArtist = document.createElement("small");
+      assignedArtist.className = "blind-ranking-slot-artist";
+      assignedArtist.textContent = assignedItem.artist;
+      slot.append(assignedArtist);
+    }
+
+    if (!assignedItem) {
+      slot.addEventListener("click", () => assignBlindRankingRank(rankIndex));
+    } else {
+      slot.classList.add("is-filled");
+    }
+    blindRankingSlots.append(slot);
+  });
+}
+
+function assignBlindRankingRank(rankIndex) {
+  if (blindRankingCurrentIndex >= blindRankingItems.length || blindRankingAssignments[rankIndex]) return;
+  blindRankingAssignments[rankIndex] = blindRankingItems[blindRankingCurrentIndex];
+  blindRankingCurrentIndex += 1;
+  renderBlindRankingRound();
+}
+
+function showBlindRankingResults() {
+  blindRankingPlayView.hidden = true;
+  blindRankingResultsView.hidden = false;
+  blindRankingResults.replaceChildren();
+
+  blindRankingAssignments.forEach((rankedItem, rankIndex) => {
+    const result = document.createElement("li");
+    if (rankIndex === 0) result.classList.add("is-top-ranked");
+    const rank = document.createElement("span");
+    rank.className = "blind-ranking-result-rank";
+    rank.textContent = `0${rankIndex + 1}`;
+    const rankLabel = document.createElement("small");
+    rankLabel.textContent = rankIndex === 0 ? "BEST" : rankIndex === 4 ? "WORST" : `RANK ${rankIndex + 1}`;
+    rank.append(rankLabel);
+    result.append(rank);
+
+    if (blindRankingCategory === "Music") {
+      if (rankedItem.artworkUrl100) {
+        const artwork = document.createElement("img");
+        artwork.src = rankedItem.artworkUrl100;
+        artwork.alt = "";
+        artwork.onerror = () => {
+          artwork.onerror = null;
+          artwork.removeAttribute("src");
+          artwork.classList.add("is-unavailable");
+        };
+        result.append(artwork);
+      } else {
+        const artworkPlaceholder = document.createElement("span");
+        artworkPlaceholder.className = "blind-ranking-result-art-placeholder";
+        artworkPlaceholder.setAttribute("aria-hidden", "true");
+        result.append(artworkPlaceholder);
+      }
+    }
+
+    const copy = document.createElement("div");
+    copy.className = "blind-ranking-result-copy";
+    const name = document.createElement("strong");
+    name.textContent = rankedItem.name;
+    copy.append(name);
+    if (rankedItem.artist) {
+      const artist = document.createElement("small");
+      artist.textContent = rankedItem.artist;
+      copy.append(artist);
+    }
+    result.append(copy);
+    blindRankingResults.append(result);
+  });
+}
+
+function showBlindRankingMusicGenres() {
+  blindRankingCategory = "Music";
+  blindRankingScreen.hidden = false;
+  modeSelectionScreen.hidden = true;
+  blindRankingMusicGenreStep.hidden = false;
+  blindRankingMusicGenreChoices.hidden = false;
+  blindRankingMusicLoading.hidden = true;
+  blindRankingMusicStatus.hidden = true;
+  blindRankingMusicRetry.hidden = true;
+  blindRankingPlayView.hidden = true;
+  blindRankingResultsView.hidden = true;
+  document.querySelector("#blind-ranking-category-label").textContent = "MUSIC · BLIND RANKING";
+  document.querySelector("#blind-ranking-modes").textContent = "← Music modes";
+  blindRankingMusicGenres.replaceChildren();
+
+  Object.keys(songPools).forEach((genre) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mode-card music-builder-genre-card";
+    const status = document.createElement("span");
+    status.className = "mode-status";
+    status.textContent = "MUSIC GENRE";
+    const main = document.createElement("span");
+    main.className = "mode-card-main";
+    const name = document.createElement("strong");
+    name.textContent = genre;
+    const arrow = document.createElement("span");
+    arrow.className = "mode-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "↗";
+    main.append(name, arrow);
+    const description = document.createElement("span");
+    description.className = "mode-description";
+    description.textContent = "Choose five songs to rank.";
+    button.append(status, main, description);
+    button.addEventListener("click", () => loadMusicBlindRanking(genre));
+    blindRankingMusicGenres.append(button);
+  });
+
+  window.scrollTo(0, 0);
+}
+
+async function getFiveBlindRankingSongs(genre, requestId) {
+  const sourceSongs = songPools[genre] || [];
+  const seenSourceKeys = [];
+  const songsToSearch = shuffleBuilderSongs(sourceSongs.filter((song) => {
+    const songKey = getSongKey(song);
+    if (seenSourceKeys.includes(songKey)) return false;
+    seenSourceKeys.push(songKey);
+    return true;
+  }));
+  const realSongs = [];
+  const usedSongKeys = [];
+  const usedTrackIds = [];
+
+  for (let startIndex = 0; startIndex < songsToSearch.length && realSongs.length < 5; startIndex += 5) {
+    if (requestId !== musicBuilderRequest) return null;
+    const batch = songsToSearch.slice(startIndex, startIndex + 5);
+    let failedRequests = 0;
+    const results = await Promise.all(batch.map(async (song) => {
+      try {
+        return await findSongOnItunes(song, false);
+      } catch (error) {
+        failedRequests += 1;
+        return null;
+      }
+    }));
+
+    if (requestId !== musicBuilderRequest) return null;
+    results.forEach((song) => {
+      if (!song || realSongs.length >= 5) return;
+      const songKey = getSongKey({ title: song.trackName, artist: song.artistName });
+      if (usedSongKeys.includes(songKey)) return;
+      if (song.trackId && usedTrackIds.includes(song.trackId)) return;
+      usedSongKeys.push(songKey);
+      if (song.trackId) usedTrackIds.push(song.trackId);
+      realSongs.push(song);
+    });
+
+    if (failedRequests === batch.length && realSongs.length === 0) {
+      throw new Error("The music service is unavailable. Check your connection and try again.");
+    }
+  }
+
+  if (requestId !== musicBuilderRequest) return null;
+  if (realSongs.length < 5) {
+    throw new Error(`Only ${realSongs.length} distinct songs were found. Choose another genre or try again.`);
+  }
+  return realSongs;
+}
+
+async function loadMusicBlindRanking(genre) {
+  if (musicBuilderLoading) return;
+  musicBuilderLoading = true;
+  const requestId = ++musicBuilderRequest;
+  blindRankingGenre = genre;
+  blindRankingScreen.hidden = false;
+  modeSelectionScreen.hidden = true;
+  blindRankingMusicGenreStep.hidden = false;
+  blindRankingMusicGenreChoices.hidden = true;
+  blindRankingMusicLoading.hidden = false;
+  blindRankingMusicStatus.hidden = true;
+  blindRankingMusicRetry.hidden = true;
+  blindRankingPlayView.hidden = true;
+  blindRankingResultsView.hidden = true;
+
+  try {
+    const songs = await getFiveBlindRankingSongs(genre, requestId);
+    if (requestId !== musicBuilderRequest) return;
+    musicBuilderLoading = false;
+    blindRankingMusicLoading.hidden = true;
+    startBlindRankingRound(songs, "Music");
+  } catch (error) {
+    if (requestId !== musicBuilderRequest) return;
+    musicBuilderLoading = false;
+    blindRankingMusicLoading.hidden = true;
+    blindRankingMusicGenreChoices.hidden = false;
+    blindRankingMusicStatus.textContent = error.message;
+    blindRankingMusicStatus.hidden = false;
+    blindRankingMusicRetry.hidden = false;
+  }
+}
+
 document.querySelectorAll("[data-gym-focus]").forEach((button) => {
   button.addEventListener("click", () => {
     activeGymFocus = button.dataset.gymFocus;
     gymFocusScreen.hidden = true;
+
+    if (pendingGymMode === "Blind Ranking") {
+      startGymBlindRanking();
+      return;
+    }
 
     if (pendingGymMode === "Builder") {
       builderScreen.hidden = false;
@@ -1124,7 +1530,7 @@ function chooseCategoryAuctionItems() {
     }
     return takeTenUniqueItems(availableExercises);
   }
-  return takeTenUniqueItems(foods);
+  return takeTenUniqueItems(getFoodsForActiveType());
 }
 
 function takeTenUniqueItems(items) {
@@ -1297,6 +1703,7 @@ function showCategoryAuctionResults() {
 
   document.querySelector("#food-auction-results-label").textContent = activeCategoryAuction === "Gym"
     ? `GYM AUCTION · ${getGymFocusName().toUpperCase()}`
+    : activeCategoryAuction === "Food" ? getFoodAuctionLabel()
     : `${activeCategoryAuction.toUpperCase()} AUCTION`;
   document.querySelector("#food-auction-results-title").textContent = activeCategoryAuction === "Gym"
     ? "The final exercise lineup."
@@ -1392,7 +1799,8 @@ function pickFiveBuilderItems(price, category) {
     if (activeGymFocus === "full") return getFullBodyBuilderItems(price);
     return shuffleItems(getGymExercisesForFocus().filter((item) => item.price === price)).slice(0, 5);
   }
-  return shuffleItems(foods.filter((item) => item.price === price)).slice(0, 5);
+  const availableFoods = category === "Food" ? getFoodsForActiveType() : foods;
+  return shuffleItems(availableFoods.filter((item) => item.price === price)).slice(0, 5);
 }
 
 function buildBuilderBoard(category, startFresh = false) {
@@ -1403,6 +1811,7 @@ function buildBuilderBoard(category, startFresh = false) {
   builderSelectionMessage.textContent = "";
   document.querySelector("#builder-type-label").textContent = category === "Gym"
     ? `GYM BUILDER · ${getGymFocusName().toUpperCase()}`
+    : category === "Food" ? `FOOD BUILDER · ${getFoodTypeName().toUpperCase()}`
     : `${category.toUpperCase()} BUILDER`;
   document.querySelector("#builder-title").textContent = category === "Gym"
     ? "Build your training lineup."
@@ -1429,9 +1838,9 @@ function buildBuilderBoard(category, startFresh = false) {
     heading.textContent = `$${price}`;
 
     const tierItems = builderBoards[category].filter((item) => item.price === price);
-    if (category === "Gym" && tierItems.length < 5) {
+    if ((category === "Gym" || category === "Food") && tierItems.length < 5) {
       const availableCount = document.createElement("small");
-      availableCount.className = "gym-tier-count";
+      availableCount.className = "builder-tier-count";
       availableCount.textContent = `${tierItems.length} available`;
       heading.append(availableCount);
     }
@@ -1538,6 +1947,7 @@ function showBuilderResults() {
 
   const builderName = activeBuilderCategory === "Gym"
     ? `GYM BUILDER · ${getGymFocusName().toUpperCase()}`
+    : activeBuilderCategory === "Food" ? `FOOD BUILDER · ${getFoodTypeName().toUpperCase()}`
     : `${activeBuilderCategory.toUpperCase()} BUILDER`;
   document.querySelector("#builder-results-type-label").textContent = builderName;
   builderResultsTitle.textContent = activeBuilderCategory === "Gym"
@@ -1606,6 +2016,15 @@ function selectBuilderItem(event) {
 
 builderModeButton.addEventListener("click", () => {
   if (!builderModeButton.disabled) {
+    if (selectedCategory === "Food") {
+      pendingFoodMode = "Builder";
+      document.querySelector("#food-type-description").textContent = "Choose a food category for your $20 Builder.";
+      modeSelectionScreen.hidden = true;
+      foodTypeScreen.hidden = false;
+      window.scrollTo(0, 0);
+      return;
+    }
+
     if (selectedCategory === "Gym") {
       pendingGymMode = "Builder";
       document.querySelector("#gym-focus-description").textContent = "Choose a focus for your $20 Builder.";
@@ -1797,7 +2216,9 @@ function returnToClubHome() {
   saveDraft();
   auctionScreen.hidden = true;
   modeSelectionScreen.hidden = true;
+  blindRankingScreen.hidden = true;
   gymFocusScreen.hidden = true;
+  foodTypeScreen.hidden = true;
   builderScreen.hidden = true;
   builderResultsScreen.hidden = true;
   foodAuctionScreen.hidden = true;

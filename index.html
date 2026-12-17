@@ -35,10 +35,10 @@
           <span class="category-art music-art" aria-hidden="true"><i></i></span>
           <span class="category-bottom"><span><strong>Music</strong><small>Build a five-song lineup</small></span><span class="category-arrow" aria-hidden="true">↗</span></span>
         </button>
-        <button class="category-card category-coming" type="button" data-category="Food" aria-label="Choose Food, modes coming soon">
-          <span class="category-topline">02 <span>COMING SOON</span></span>
+        <button class="category-card" type="button" data-category="Food" aria-label="Choose Food, available now">
+          <span class="category-topline">02 <span>AVAILABLE NOW</span></span>
           <span class="category-art food-art" aria-hidden="true"><i></i><b></b></span>
-          <span class="category-bottom"><span><strong>Food</strong><small>Coming soon</small></span><span class="category-arrow" aria-hidden="true">—</span></span>
+          <span class="category-bottom"><span><strong>Food</strong><small>Choose a food category</small></span><span class="category-arrow" aria-hidden="true">↗</span></span>
         </button>
         <button class="category-card" type="button" data-category="Gym" aria-label="Choose Gym, available now">
           <span class="category-topline">03 <span>AVAILABLE NOW</span></span>
@@ -66,8 +66,75 @@
           <span class="mode-card-main"><strong>$20 Builder</strong><span class="mode-arrow" aria-hidden="true">—</span></span>
           <span class="mode-description" id="builder-mode-description">The $20 Builder is coming soon.</span>
         </button>
+        <button class="mode-card" id="blind-ranking-mode" type="button" hidden>
+          <span class="mode-status">AVAILABLE NOW</span>
+          <span class="mode-card-main"><strong>Blind Ranking</strong><span class="mode-arrow" aria-hidden="true">↗</span></span>
+          <span class="mode-description" id="blind-ranking-mode-description">Rank five items without seeing what comes next.</span>
+        </button>
       </div>
       <button class="back-categories" id="back-to-categories" type="button">← All categories</button>
+    </section>
+
+    <section class="blind-ranking-screen" id="blind-ranking-screen" aria-label="Blind Ranking" hidden>
+      <div class="blind-ranking-topline">
+        <p class="food-builder-eyebrow" id="blind-ranking-category-label">FOOD · BLIND RANKING</p>
+        <div>
+          <button class="back-categories" id="blind-ranking-modes" type="button">← Modes</button>
+          <button class="back-categories" id="blind-ranking-home" type="button">Homepage</button>
+        </div>
+      </div>
+
+      <div id="blind-ranking-music-genre-step" hidden>
+        <div id="blind-ranking-music-genre-choices">
+          <p class="food-builder-eyebrow">MUSIC BLIND RANKING</p>
+          <h1 class="music-builder-genre-title">Choose your sound.</h1>
+          <p class="music-builder-genre-description">Pick a genre for your five-song ranking.</p>
+          <div class="music-builder-genre-grid" id="blind-ranking-music-genres" aria-label="Choose a music genre"></div>
+        </div>
+        <div class="music-builder-loading" id="blind-ranking-music-loading" role="status" aria-live="polite" hidden>
+          <span class="music-builder-spinner" aria-hidden="true"></span>
+          <div>
+            <h1>Finding your next favorites.</h1>
+            <p>Picking five songs for your ranking...</p>
+          </div>
+        </div>
+        <p class="music-builder-status" id="blind-ranking-music-status" role="status" aria-live="polite" hidden></p>
+        <button class="music-builder-retry" id="blind-ranking-music-retry" type="button" hidden>Try Again</button>
+      </div>
+
+      <div id="blind-ranking-play-view" hidden>
+        <div class="blind-ranking-heading">
+          <div>
+            <p class="food-builder-eyebrow" id="blind-ranking-play-label">FOOD BLIND RANKING</p>
+            <h1 id="blind-ranking-title">Where does it belong?</h1>
+            <p class="blind-ranking-description">Choose a rank. Each choice is final.</p>
+          </div>
+          <p class="blind-ranking-progress" id="blind-ranking-progress">1 / 5</p>
+        </div>
+        <div class="blind-ranking-current" aria-live="polite">
+          <div class="blind-ranking-current-copy">
+            <span id="blind-ranking-item-label">NEXT FOOD</span>
+            <h2 id="blind-ranking-item-name"></h2>
+            <p id="blind-ranking-artist" hidden></p>
+          </div>
+          <img id="blind-ranking-artwork" alt="" hidden>
+        </div>
+        <div class="blind-ranking-slots" id="blind-ranking-slots" aria-label="Choose an available rank from best to worst"></div>
+      </div>
+
+      <div id="blind-ranking-results-view" hidden>
+        <div class="blind-ranking-heading">
+          <div>
+            <p class="food-builder-eyebrow" id="blind-ranking-results-label">YOUR FOOD RANKING</p>
+            <h1>Your final five.</h1>
+          </div>
+          <p class="blind-ranking-progress">5 / 5</p>
+        </div>
+        <ol class="blind-ranking-results" id="blind-ranking-results" aria-label="Items ranked from best to worst"></ol>
+        <div class="blind-ranking-actions">
+          <button class="food-finish-button" id="blind-ranking-play-again" type="button">Play Again</button>
+        </div>
+      </div>
     </section>
 
     <section class="gym-focus-screen" id="gym-focus-screen" aria-labelledby="gym-focus-title" hidden>
@@ -94,6 +161,32 @@
         </button>
       </div>
       <button class="back-categories" id="back-to-gym-modes" type="button">← Gym modes</button>
+    </section>
+
+    <section class="food-type-screen" id="food-type-screen" aria-labelledby="food-type-title" hidden>
+      <div class="mode-heading">
+        <p class="mode-category">FOOD DRAFT</p>
+        <h1 id="food-type-title">Choose your table.</h1>
+        <p class="mode-subtitle" id="food-type-description">Choose what to draft.</p>
+      </div>
+      <div class="mode-grid food-type-grid" aria-label="Choose a food category">
+        <button class="mode-card food-type-card" type="button" data-food-type="meal">
+          <span class="mode-status">MAIN DISHES</span>
+          <span class="mode-card-main"><strong>Meals</strong><span class="mode-arrow" aria-hidden="true">↗</span></span>
+          <span class="mode-description">Pasta, bowls, curries, and more.</span>
+        </button>
+        <button class="mode-card food-type-card" type="button" data-food-type="snack">
+          <span class="mode-status">SMALL BITES</span>
+          <span class="mode-card-main"><strong>Snacks &amp; Sides</strong><span class="mode-arrow" aria-hidden="true">↗</span></span>
+          <span class="mode-description">Appetizers, sides, and desserts.</span>
+        </button>
+        <button class="mode-card food-type-card" type="button" data-food-type="all">
+          <span class="mode-status">FULL MENU</span>
+          <span class="mode-card-main"><strong>Everything</strong><span class="mode-arrow" aria-hidden="true">↗</span></span>
+          <span class="mode-description">A mix of meals, snacks, and sides.</span>
+        </button>
+      </div>
+      <button class="back-categories" id="back-to-food-modes" type="button">← Food modes</button>
     </section>
 
     <section class="food-builder-screen" id="builder-screen" aria-label="Category Builder" hidden>
