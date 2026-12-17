@@ -1116,3 +1116,9 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
   display: none !important;
 }
 
+
+.music-builder-artwork-placeholder,
+.blind-ranking-result-art-placeholder {
+  display: none !important;
+}
+
