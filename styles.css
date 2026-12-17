@@ -1110,3 +1110,9 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
   display: none !important;
 }
 
+
+/* Remove empty Music Builder artwork squares */
+#builder-screen .music-builder-artwork-placeholder {
+  display: none !important;
+}
+
