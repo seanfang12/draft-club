@@ -2060,50 +2060,30 @@ function shuffleBuilderSongs(songsToShuffle) {
 }
 
 async function getTwentyFiveBuilderSongs(genre, requestId) {
-  const songsToSearch = shuffleBuilderSongs(songPools[genre]);
-  const realSongs = [];
-  const usedSongKeys = [];
-  const usedTrackIds = [];
-  let searchFailed = false;
+  const pool = songPools[genre] || songPools["All Genres"];
+  const shuffled = shuffleBuilderSongs(pool);
+  const chosen = [];
+  const used = [];
 
-  for (let startIndex = 0; startIndex < songsToSearch.length && realSongs.length < 25; startIndex += 5) {
-    if (requestId !== musicBuilderRequest) return [];
-    const batch = songsToSearch.slice(startIndex, startIndex + 5);
-    const results = await Promise.all(batch.map(async (song) => {
-      try {
-        const result = await findSongOnItunes(song, false);
-        return result || {
-          trackName: song.title,
-          artistName: song.artist,
-          artworkUrl100: ""
-        };
-      } catch (error) {
-        searchFailed = true;
-        return {
-          trackName: song.title,
-          artistName: song.artist,
-          artworkUrl100: ""
-        };
-      }
-    }));
+  for (const song of shuffled) {
+    const key = getSongKey(song);
+    if (used.includes(key)) continue;
+    used.push(key);
 
-    results.forEach((song) => {
-      if (!song || realSongs.length >= 25) return;
-      const songKey = getSongKey({ title: song.trackName, artist: song.artistName });
-      if (usedSongKeys.includes(songKey)) return;
-      if (song.trackId && usedTrackIds.includes(song.trackId)) return;
-      usedSongKeys.push(songKey);
-      if (song.trackId) usedTrackIds.push(song.trackId);
-      realSongs.push(song);
+    chosen.push({
+      trackName: song.title,
+      artistName: song.artist,
+      artworkUrl100: ""
     });
+
+    if (chosen.length === 25) break;
   }
 
-  if (requestId !== musicBuilderRequest) return [];
-  if (realSongs.length < 25) {
-    if (searchFailed) throw new Error("The music search had a problem. Please try again.");
-    throw new Error(`Only ${realSongs.length} matching songs were found. Please try again.`);
+  if (chosen.length < 25) {
+    throw new Error("Not enough songs available for this draft.");
   }
-  return realSongs;
+
+  return chosen;
 }
 
 function makeMusicBuilderBoard(songsForBoard) {
