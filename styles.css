@@ -207,9 +207,26 @@ body { min-height: 100vh; background: var(--club-paper); color: var(--club-ink);
 .wordmark { color: var(--club-ink); font-size: 12px; letter-spacing: .14em; }
 .wordmark-mark { width: 25px; height: 25px; background: var(--club-ink); color: var(--club-paper); font-family: var(--body); font-size: 12px; }
 .header-note, .issue-label { color: var(--club-muted); }
+.header-help { position: relative; z-index: 30; display: none; }
+body:has(#club-home:not([hidden])) .header-help { display: block; }
+.header-help-trigger { display: inline-flex; align-items: center; gap: 8px; border: 0; padding: 8px 0 8px 8px; background: transparent; color: var(--club-muted); font-size: 12px; cursor: pointer; }
+.header-help-trigger:hover { color: var(--club-ink); }
+.header-help-trigger:focus-visible, .how-to-play-close:focus-visible { outline: 2px solid var(--club-accent); outline-offset: 3px; }
+.header-help-icon { display: grid; width: 17px; height: 17px; place-items: center; border: 1px solid var(--club-line); border-radius: 50%; color: var(--club-accent); font-family: var(--mono); font-size: 10px; line-height: 1; }
+.how-to-play-popup { position: absolute; top: calc(100% + 12px); right: 0; width: min(360px, calc(100vw - 32px)); max-height: min(80vh, 480px); overflow-y: auto; border: 1px solid var(--club-line); padding: 20px 21px 8px; background: #E6DCCE; color: var(--club-ink); box-shadow: 0 10px 28px rgba(41, 39, 33, .14); }
+.how-to-play-popup-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 15px; }
+.how-to-play-popup-heading p { margin: 0 0 7px; color: var(--club-accent); font-family: var(--mono); font-size: 8px; letter-spacing: .13em; }
+.how-to-play-popup-heading h2 { margin: 0; font-family: var(--display); font-size: 24px; letter-spacing: -.035em; line-height: 1.1; }
+.how-to-play-close { display: grid; width: 26px; height: 26px; flex: 0 0 26px; place-items: center; border: 1px solid var(--club-line); border-radius: 50%; background: transparent; color: var(--club-muted); font-size: 17px; line-height: 1; cursor: pointer; }
+.how-to-play-close:hover { border-color: var(--club-accent); color: var(--club-accent); }
+.how-to-play-options section { border-top: 1px solid var(--club-line); padding: 12px 0; }
+.how-to-play-options section > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.how-to-play-options h3 { margin: 0; font-family: var(--display); font-size: 17px; letter-spacing: -.025em; }
+.how-to-play-options section > div span { flex: 0 0 auto; color: var(--club-accent); font-family: var(--mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; }
+.how-to-play-options p { margin: 5px 0 0; color: var(--club-muted); font-size: 12px; line-height: 1.5; }
 .club-home { max-width: 1120px; margin: auto; padding: clamp(62px, 7.2vw, 92px) 0 36px; }
 .club-intro { margin-bottom: clamp(36px, 4.6vw, 54px); }
-.club-eyebrow, .category-topline, .club-howto > span { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; }
+.club-eyebrow, .category-topline { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; }
 .club-eyebrow { margin: 0 0 22px; color: var(--club-accent); }
 .club-eyebrow span { color: var(--club-muted); margin-left: 8px; }
 .club-intro h1 { margin: 0; color: var(--club-ink); font-family: var(--display); font-size: clamp(58px, 7.2vw, 96px); font-weight: 700; letter-spacing: -.065em; line-height: .97; }
@@ -240,9 +257,6 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
 .category-bottom small { display: block; margin-top: 4px; color: var(--club-muted); font-size: 11px; }
 .category-arrow { color: var(--club-accent); font-size: 19px; }
 .category-coming .category-arrow { color: #aaa8a0; font-size: 15px; }
-.club-howto { display: flex; align-items: baseline; gap: 24px; max-width: 620px; margin-top: 27px; border-top: 1px solid var(--club-line); padding-top: 14px; }
-.club-howto > span { flex: 0 0 auto; color: var(--club-accent); font-size: 8px; }
-.club-howto p { margin: 0; color: var(--club-muted); font-size: 12px; line-height: 1.6; }
 .site-footer { min-height: 62px; border-color: var(--club-line); }
 .site-footer > span, .back-top { color: var(--club-muted); }
 .hero { background: var(--ink); color: var(--cream); }
@@ -263,7 +277,6 @@ button.category-card.category-coming:hover { transform: none; border-color: var(
   .food-art { box-shadow: inset 0 0 0 5px var(--club-paper), inset 0 0 0 6px #d2d0c8, inset 0 0 0 11px #f4f1e9, inset 0 0 0 12px #d2d0c8; }
   .gym-art::before, .gym-art::after { top: 33px; }
   .gym-art i { top: 38px; left: 9px; width: 60px; }
-  .club-howto { gap: 13px; margin-top: 23px; }
 }
 
 /* Auction screen: a brighter, more compact game layout. */

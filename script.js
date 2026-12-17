@@ -1032,18 +1032,18 @@ auctionModeButton.addEventListener("click", () => {
 
   if (selectedCategory === "Food") {
     pendingFoodMode = "Auction";
-    document.querySelector("#food-type-description").textContent = "Choose a food category for this auction.";
     modeSelectionScreen.hidden = true;
     foodTypeScreen.hidden = false;
+    document.querySelector('[data-food-type="all"]').click();
     window.scrollTo(0, 0);
     return;
   }
 
   if (selectedCategory === "Gym") {
     pendingGymMode = "Auction";
-    document.querySelector("#gym-focus-description").textContent = "Choose a focus for this auction.";
     modeSelectionScreen.hidden = true;
     gymFocusScreen.hidden = false;
+    document.querySelector('[data-gym-focus="full"]').click();
     window.scrollTo(0, 0);
     return;
   }
@@ -1063,12 +1063,13 @@ document.querySelector("#back-to-gym-modes").addEventListener("click", () => ope
 
 blindRankingModeButton.addEventListener("click", () => {
   if (selectedCategory === "Food") {
+    activeFoodType = "all";
     startFoodBlindRanking();
   } else if (selectedCategory === "Gym") {
     pendingGymMode = "Blind Ranking";
-    document.querySelector("#gym-focus-description").textContent = "Choose a focus for your ranking.";
     modeSelectionScreen.hidden = true;
     gymFocusScreen.hidden = false;
+    document.querySelector('[data-gym-focus="full"]').click();
     window.scrollTo(0, 0);
   } else if (selectedCategory === "Music") {
     showBlindRankingMusicGenres();
@@ -1486,28 +1487,11 @@ function shuffleItems(items) {
 function getGymExercisesForFocus() {
   if (activeGymFocus === "upper") return exercises.filter((item) => item.group === "upper");
   if (activeGymFocus === "lower") return exercises.filter((item) => item.group === "lower");
-  return exercises.filter((item) => ["upper", "lower", "core"].includes(item.group));
+  return exercises;
 }
 
 function getFullBodyBuilderItems(price) {
-  const groups = ["upper", "lower", "core"];
-  const itemsByGroup = {};
-  groups.forEach((group) => {
-    itemsByGroup[group] = shuffleItems(exercises.filter((item) => item.price === price && item.group === group));
-  });
-
-  const pickedItems = [];
-  while (pickedItems.length < 5) {
-    let addedAnItem = false;
-    groups.forEach((group) => {
-      if (pickedItems.length < 5 && itemsByGroup[group].length > 0) {
-        pickedItems.push(itemsByGroup[group].pop());
-        addedAnItem = true;
-      }
-    });
-    if (!addedAnItem) break;
-  }
-  return pickedItems;
+  return shuffleItems(exercises.filter((item) => item.price === price)).slice(0, 5);
 }
 
 function updateFoodAuctionStartButton() {
@@ -1520,15 +1504,7 @@ foodAuctionPlayerTwoInput.addEventListener("input", updateFoodAuctionStartButton
 
 function chooseCategoryAuctionItems() {
   if (activeCategoryAuction === "Gym") {
-    const availableExercises = getGymExercisesForFocus();
-    if (activeGymFocus === "full") {
-      const fullBodyItems = [];
-      [["upper", 4], ["lower", 3], ["core", 3]].forEach(([group, count]) => {
-        fullBodyItems.push(...shuffleItems(availableExercises.filter((item) => item.group === group)).slice(0, count));
-      });
-      return takeTenUniqueItems(fullBodyItems);
-    }
-    return takeTenUniqueItems(availableExercises);
+    return takeTenUniqueItems(getGymExercisesForFocus());
   }
   return takeTenUniqueItems(getFoodsForActiveType());
 }
@@ -2018,18 +1994,18 @@ builderModeButton.addEventListener("click", () => {
   if (!builderModeButton.disabled) {
     if (selectedCategory === "Food") {
       pendingFoodMode = "Builder";
-      document.querySelector("#food-type-description").textContent = "Choose a food category for your $20 Builder.";
       modeSelectionScreen.hidden = true;
       foodTypeScreen.hidden = false;
+      document.querySelector('[data-food-type="all"]').click();
       window.scrollTo(0, 0);
       return;
     }
 
     if (selectedCategory === "Gym") {
       pendingGymMode = "Builder";
-      document.querySelector("#gym-focus-description").textContent = "Choose a focus for your $20 Builder.";
       modeSelectionScreen.hidden = true;
       gymFocusScreen.hidden = false;
+      document.querySelector('[data-gym-focus="full"]').click();
       window.scrollTo(0, 0);
       return;
     }
@@ -2242,3 +2218,40 @@ document.querySelectorAll(".wordmark").forEach((wordmark) => {
 });
 
 showSavedDraftPrompt();
+
+const howToPlayTrigger = document.querySelector("#how-to-play-trigger");
+const howToPlayPopup = document.querySelector("#how-to-play-popup");
+const howToPlayCloseButton = document.querySelector("#how-to-play-close");
+const howToPlayHeader = document.querySelector(".header-help");
+
+function closeHowToPlayPopup(returnFocus = false) {
+  howToPlayPopup.hidden = true;
+  howToPlayTrigger.setAttribute("aria-expanded", "false");
+  if (returnFocus) howToPlayTrigger.focus();
+}
+
+howToPlayTrigger.addEventListener("click", () => {
+  const isOpen = howToPlayTrigger.getAttribute("aria-expanded") === "true";
+  if (isOpen) {
+    closeHowToPlayPopup();
+    return;
+  }
+
+  howToPlayPopup.hidden = false;
+  howToPlayTrigger.setAttribute("aria-expanded", "true");
+  howToPlayCloseButton.focus();
+});
+
+howToPlayCloseButton.addEventListener("click", () => closeHowToPlayPopup(true));
+
+document.addEventListener("click", (event) => {
+  if (!howToPlayPopup.hidden && !howToPlayHeader.contains(event.target)) {
+    closeHowToPlayPopup();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !howToPlayPopup.hidden) {
+    closeHowToPlayPopup(true);
+  }
+});
