@@ -2060,7 +2060,7 @@ function shuffleBuilderSongs(songsToShuffle) {
 }
 
 async function getTwentyFiveBuilderSongs(genre, requestId) {
-  const pool = songPools[genre] || songPools["All Genres"];
+  const pool = genre === "All Genres" ? Object.values(songPools).flat() : (songPools[genre] || []);
   const shuffled = shuffleBuilderSongs(pool);
   const chosen = [];
   const used = [];
