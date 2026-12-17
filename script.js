@@ -2071,10 +2071,19 @@ async function getTwentyFiveBuilderSongs(genre, requestId) {
     const batch = songsToSearch.slice(startIndex, startIndex + 5);
     const results = await Promise.all(batch.map(async (song) => {
       try {
-        return await findSongOnItunes(song, false);
+        const result = await findSongOnItunes(song, false);
+        return result || {
+          trackName: song.title,
+          artistName: song.artist,
+          artworkUrl100: ""
+        };
       } catch (error) {
         searchFailed = true;
-        return null;
+        return {
+          trackName: song.title,
+          artistName: song.artist,
+          artworkUrl100: ""
+        };
       }
     }));
 
